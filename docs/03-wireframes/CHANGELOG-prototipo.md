@@ -1,5 +1,7 @@
 # Changelog del prototipo HQ
 
+> Nota (F1, 2026-10-30): v15 no se empaquetó; hq-dev = v17.
+
 ## v5 — 2026-10-18 · Iteración 1: rendimiento y bus de efectos
 
 - Base: copia íntegra de `prototipo-hq-v4.html`; v4 permanece intacta.

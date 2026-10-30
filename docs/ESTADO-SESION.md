@@ -1,8 +1,17 @@
 # Estado de sesión — AI Headquarters 3D
 
-**Última actualización:** 2026-10-19 (sesión OpenCode, continuación)
-**Fecha:** 2026-10-18
-**Fase:** Diseño, prototipo visual iterativo. Iteración 1 de 6 ejecutada con presupuesto gráfico pendiente; prompt de Claude Code en pausa hasta orden de Reiner.
+**Última actualización:** 2026-10-30 (Claude Code, Windows — Fase F1)
+**Fase vigente:** F1 «Línea base y gobernanza local» del Plan Maestro SDD v1.1.1 (`docs/sdd/PLAN-MAESTRO-SDD.md`), en curso en la rama `rai-hq-chore-gobernanza`. Evidencia en `docs/evidencia/F1.md`; manifiesto SHA-256 en `docs/MANIFIESTO-LINEA-BASE.md`.
+
+## Estado vigente (2026-10-30)
+- Versión vigente del prototipo: **v17**. `hq-dev` es idéntico a `prototipo-hq-v17.html` (verificado por SHA-256 en F1).
+- **v15 nunca se empaquetó** (no existe `prototipo-hq-v15.html`); `hq-dev` = v17.
+- Headquarters 3D es un **sistema interno de RAI Agency** (D-13), no un módulo comercial. Integración con el CRM: futura, solo vía contratos.
+- Git local sin remoto; línea base etiquetada `baseline-v17`. Bundles v6–v17 fuera de Git (intactos en disco). Las secciones siguientes son historial de sesiones anteriores (varias marcan v12–v14 como «vigente»: superado por v17).
+
+## Historial (2026-10-18 / 2026-10-19)
+**Fecha original:** 2026-10-18
+**Fase entonces:** Diseño, prototipo visual iterativo. Iteración 1 de 6 ejecutada con presupuesto gráfico pendiente; prompt de Claude Code en pausa hasta orden de Reiner.
 
 ## Hecho
 - Estructura de carpetas creada en raíz.

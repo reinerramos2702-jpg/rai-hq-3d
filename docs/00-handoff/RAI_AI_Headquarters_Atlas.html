@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0c13">
+  <meta name="description" content="Atlas de arquitectura, activos y roadmap de RAI AI Headquarters.">
+  <title>RAI AI Headquarters · Atlas</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a0c13;--pane:#121722;--pane2:#171d2a;--line:#313746;--fg:#edf0f6;--muted:#a7afc1;--gold:#e2b960;--purple:#a78bfa;--blue:#65c9f2;--green:#a1dbb1;--red:#ff9c98;--shadow:0 18px 60px #0005;--radius:18px;--side:248px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#50338133,transparent 38%),radial-gradient(ellipse at 100% 42%,#24557617,transparent 28%),var(--bg);color:var(--fg);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.55}button,input{font:inherit}a{color:inherit;text-decoration:none}button{color:inherit}.shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);padding:22px 16px;background:#0d1018ed;border-right:1px solid #ffffff12;display:flex;flex-direction:column;z-index:5;backdrop-filter:blur(18px)}.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 24px}.brandmark{height:38px;width:38px;display:grid;place-items:center;border:1px solid #e2b96073;border-radius:12px;background:linear-gradient(145deg,#e2b96025,#a78bfa18);color:var(--gold);font-weight:800;letter-spacing:-.08em;font-size:18px}.brand strong{display:block;font-size:13px;letter-spacing:.11em}.brand small{color:var(--muted);font-size:11px}.nav-label{padding:16px 10px 7px;color:#7e8799;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.nav{display:grid;gap:4px}.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:10px;color:#a7afc1;font-size:12px;transition:.18s}.nav a:hover,.nav a.active{color:var(--fg);background:#ffffff09;border-color:#ffffff0e}.nav a.active .nav-dot{background:var(--gold);box-shadow:0 0 12px #e2b96088}.nav-dot{width:6px;height:6px;border-radius:50%;background:#4b5362}.side-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid #ffffff12;color:#7f899b;font-size:10px}.side-foot b{display:block;color:#c3c9d5;font-size:11px;font-weight:600;margin-bottom:3px}.main{margin-left:var(--side);min-width:0}.topbar{height:66px;position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#0a0c13d9;border-bottom:1px solid #ffffff10;backdrop-filter:blur(18px)}.crumb{color:#818b9e;font-size:11px}.crumb b{color:#d9deea;font-weight:600}.top-actions{display:flex;align-items:center;gap:11px}.search{width:min(270px,30vw);position:relative}.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff07;color:var(--fg);outline:none;font-size:11px}.search input:focus{border-color:#a78bfa88;box-shadow:0 0 0 3px #a78bfa18}.search span{position:absolute;left:12px;top:7px;color:#8b94a5;font-size:15px}.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff17;border-radius:99px;padding:6px 10px;color:#bcc4d2;background:#ffffff06;font-size:10px;white-space:nowrap}.chip .dot{height:6px;width:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #a1dbb177}.wrap{max-width:1380px;margin:0 auto;padding:32px 34px 80px}.hero{position:relative;overflow:hidden;min-height:276px;padding:34px 38px;border:1px solid #a78bfa2b;border-radius:24px;background:radial-gradient(ellipse at 86% 20%,#7d46ea35,transparent 37%),radial-gradient(ellipse at 70% 100%,#65c9f215,transparent 42%),linear-gradient(130deg,#171925,#101722 70%);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:290px;height:290px;right:4%;top:3%;border-radius:50%;border:1px solid #e2b96025;box-shadow:0 0 0 24px #a78bfa08,0 0 0 58px #65c9f208,0 0 100px #a78bfa19;pointer-events:none}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}.eyebrow i{width:21px;height:1px;background:var(--gold)}h1{max-width:760px;margin:15px 0 8px;font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.055em;font-weight:650}.hero p{max-width:690px;margin:0;color:#b6becd;font-size:14px}.hero-meta{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.badge{display:inline-flex;align-items:center;gap:7px;border-radius:7px;padding:5px 9px;background:#ffffff08;border:1px solid #ffffff14;color:#c2cad8;font-size:10px}.badge.gold{color:#f0d590;border-color:#e2b96036;background:#e2b9600b}.badge.green{color:var(--green);border-color:#a1dbb138;background:#a1dbb10c}.badge.purple{color:#c5b2ff;border-color:#a78bfa40;background:#a78bfa0d}.grid{display:grid;gap:14px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 40px}.metric,.card,.phase,.dept,.file-row,.decision{border:1px solid #ffffff12;border-radius:var(--radius);background:linear-gradient(150deg,#171d2b,#111620);box-shadow:0 10px 28px #00000012}.metric{padding:17px 18px}.metric-top{display:flex;align-items:center;justify-content:space-between;color:#9ba5b7;font-size:10px}.metric strong{display:block;margin:8px 0 1px;font-size:25px;font-weight:600;letter-spacing:-.04em}.metric small{color:#8d97a9;font-size:10px}.metric .accent{color:var(--gold)}.metric .accent.blue{color:var(--blue)}.metric .accent.purple{color:var(--purple)}.metric .accent.green{color:var(--green)}section{margin-top:42px}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}.section-kicker{display:block;margin-bottom:5px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}.section-head h2{margin:0;font-size:24px;letter-spacing:-.035em;font-weight:600}.section-head p{max-width:620px;margin:6px 0 0;color:var(--muted);font-size:12px}.section-note{color:#8e98aa;font-size:10px;white-space:nowrap}.card{padding:20px}.overview-grid{grid-template-columns:1.35fr .85fr}.card h3{margin:0 0 9px;font-size:14px;font-weight:600;letter-spacing:-.01em}.card p{margin:0;color:#aab3c2;font-size:12px}.notice{display:flex;gap:12px;padding:14px 15px;border:1px solid #e2b9602e;border-radius:13px;background:#e2b9600a;color:#d5dbe6;font-size:11px}.notice .icon{flex:none;color:var(--gold);font-size:16px}.facts{display:grid;gap:0;margin-top:16px}.fact{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff0c;font-size:11px}.fact span{color:#8f99aa}.fact b{font-weight:550;text-align:right}.status-text{color:var(--gold)}.architecture{display:grid;grid-template-columns:1fr;gap:12px}.arch-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.node{position:relative;min-height:105px;padding:15px;border:1px solid #ffffff13;border-radius:15px;background:linear-gradient(145deg,#1a2030,#121722)}.node:before{content:"";position:absolute;top:0;left:15px;width:28px;height:2px;background:var(--tone,var(--purple));border-radius:99px}.node .num{color:#778195;font:10px ui-monospace,monospace}.node h3{margin:8px 0 4px;font-size:13px}.node p{color:#98a2b3;font-size:10px;line-height:1.5}.node .state{display:inline-block;margin-top:9px;color:var(--tone,var(--purple));font-size:9px;text-transform:uppercase;letter-spacing:.12em}.connector{display:flex;align-items:center;justify-content:center;height:14px;color:#667084;font-size:15px}.arch-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.service{padding:12px;border:1px dashed #ffffff20;border-radius:12px;background:#ffffff04}.service b{display:block;font-size:11px;font-weight:600}.service span{display:block;margin-top:4px;color:#8f99aa;font-size:9px}.dept-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dept{display:flex;gap:12px;padding:15px}.dept-num{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid #a78bfa34;border-radius:9px;background:#a78bfa0c;color:#c6b4ff;font:10px ui-monospace,monospace}.dept h3{margin:1px 0 4px;font-size:12px}.dept p{margin:0;color:#8e98aa;font-size:10px}.dept .tag{display:inline-block;margin-top:8px;color:#e5c779;font-size:9px}.file-list{display:grid;gap:8px}.file-row{display:grid;grid-template-columns:minmax(200px,1.2fr) minmax(170px,1fr) auto;align-items:center;gap:14px;padding:13px 15px;border-radius:13px}.file-row code{color:#d7c7ff;font-size:10px;overflow-wrap:anywhere}.file-row p{margin:0;color:#9da7b7;font-size:10px}.file-row .file-state{font-size:9px;color:#a8d9b6;white-space:nowrap}.file-state.pending{color:#e6ca80}.file-state.muted{color:#9aa3b2}.phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.phase{position:relative;padding:17px 18px 16px 62px;min-height:148px}.phase-number{position:absolute;left:17px;top:17px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;border:1px solid #ffffff18;background:#ffffff07;color:#c1c9d7;font:11px ui-monospace,monospace}.phase.done{border-color:#a1dbb133}.phase.done .phase-number{color:var(--green);border-color:#a1dbb144;background:#a1dbb110}.phase h3{margin:0 0 5px;font-size:13px}.phase p{margin:0;color:#9da7b7;font-size:10px}.phase ul{margin:9px 0 0;padding-left:15px;color:#bbc3d0;font-size:10px}.phase li+li{margin-top:3px}.phase-status{position:absolute;right:14px;top:14px;color:#8791a3;font-size:9px;text-transform:uppercase;letter-spacing:.1em}.phase.done .phase-status{color:var(--green)}.control-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.control{padding:18px;border:1px solid #ffffff12;border-radius:15px;background:#121722}.control .symbol{color:var(--blue);font-size:16px}.control h3{margin:8px 0 5px;font-size:12px}.control p{margin:0;color:#9aa5b5;font-size:10px}.decision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.decision{padding:15px 17px}.decision h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 5px;font-size:12px}.decision p{margin:0;color:#9aa5b5;font-size:10px}.decision .label{color:#dfc276;font-size:9px;text-transform:uppercase;letter-spacing:.1em}.decision .label.unknown{color:#a6afbf}.footer{margin-top:50px;padding-top:18px;border-top:1px solid #ffffff12;display:flex;justify-content:space-between;gap:15px;color:#737e90;font-size:10px}.footer strong{color:#b9c2d1;font-weight:550}.empty{display:none!important}.mobile-toggle{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:1080px){:root{--side:214px}.wrap{padding:25px 24px 65px}.topbar{padding:0 24px}.metrics{grid-template-columns:repeat(2,1fr)}.dept-grid{grid-template-columns:repeat(2,1fr)}.arch-services{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){:root{--side:0px}.sidebar{position:sticky;inset:0 0 auto;width:100%;height:auto;padding:10px 14px;border-right:0;border-bottom:1px solid #ffffff12}.brand{padding:0;gap:9px}.brandmark{width:32px;height:32px}.brand strong{font-size:11px}.brand small{font-size:9px}.nav-label,.side-foot{display:none}.nav{display:flex;overflow:auto;gap:4px;margin-top:10px;padding-bottom:2px}.nav a{flex:none;padding:7px 9px;font-size:10px}.nav-dot{width:5px;height:5px}.main{margin-left:0}.topbar{height:54px;padding:0 15px}.crumb{font-size:9px}.top-actions{gap:7px}.search{width:145px}.search input{font-size:10px}.chip{padding:5px 7px;font-size:9px}.wrap{padding:16px 14px 50px}.hero{padding:24px 21px;min-height:255px;border-radius:19px}.hero:after{right:-20%;top:15%;width:220px;height:220px}h1{font-size:39px}.hero p{font-size:12px}.metrics{gap:8px;margin:10px 0 30px}.metric{padding:13px}.metric strong{font-size:21px}.metric-top,.metric small{font-size:9px}section{margin-top:31px}.section-head{display:block}.section-head h2{font-size:21px}.section-note{display:block;margin-top:8px}.overview-grid,.arch-row,.phase-grid,.control-grid,.decision-grid{grid-template-columns:1fr}.arch-services{grid-template-columns:repeat(2,1fr)}.dept-grid{grid-template-columns:1fr 1fr;gap:8px}.dept{padding:12px 10px;gap:8px}.dept-num{width:26px;height:26px;font-size:9px}.dept h3{font-size:10px}.dept p{font-size:9px}.dept .tag{font-size:8px}.file-row{grid-template-columns:1fr auto;gap:4px 10px}.file-row p{grid-column:1/-1;grid-row:2}.file-row .file-state{grid-column:2;grid-row:1}.phase{padding-left:57px}.footer{display:block}.footer span{display:block;margin-top:5px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navegación del Atlas">
+    <div class="brand"><div class="brandmark">R</div><div><strong>RAI AGENCY</strong><small>AI Headquarters · Atlas</small></div></div>
+    <div class="nav-label">Mapa de infraestructura</div>
+    <nav class="nav">
+      <a href="#resumen" class="active"><i class="nav-dot"></i>Resumen</a>
+      <a href="#arquitectura"><i class="nav-dot"></i>Arquitectura</a>
+      <a href="#departamentos"><i class="nav-dot"></i>Departamentos</a>
+      <a href="#inventario"><i class="nav-dot"></i>Inventario local</a>
+      <a href="#roadmap"><i class="nav-dot"></i>Roadmap por fases</a>
+      <a href="#operacion"><i class="nav-dot"></i>Seguridad y operación</a>
+      <a href="#decisiones"><i class="nav-dot"></i>Decisiones y dudas</a>
+    </nav>
+    <div class="side-foot"><b>Documento vivo · v0.1</b>Base: handoff maestro v1 + auditoría local<br>Actualizado: 23 oct 2026</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">RAI Agency <span> / </span> <b>AI Headquarters</b></div>
+      <div class="top-actions">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar en el Atlas…" aria-label="Buscar en el Atlas"></label>
+        <div class="chip"><i class="dot"></i>Inventario inicial listo</div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section id="resumen" data-searchable>
+        <div class="hero">
+          <div class="eyebrow"><i></i>ATLAS DE INFRAESTRUCTURA · RAI AGENCY</div>
+          <h1>AI Headquarters</h1>
+          <p>Un mapa único para entender cómo se conectarán el CRM, los agentes, los proveedores y las operaciones de RAI Agency. Estado actual separado de la arquitectura que aún falta validar.</p>
+          <div class="hero-meta"><span class="badge gold">AUDITORÍA LOCAL · SOLO LECTURA</span><span class="badge purple">DISEÑO APROBADO · IMPLEMENTACIÓN PENDIENTE</span><span class="badge">23 OCT 2026</span></div>
+        </div>
+
+        <div class="grid metrics">
+          <article class="metric"><div class="metric-top"><span>Archivos inventariados</span><span>01</span></div><strong class="accent">164</strong><small>Incluye capturas de Playwright</small></article>
+          <article class="metric"><div class="metric-top"><span>Puestos en el diseño</span><span>02</span></div><strong class="accent purple">36</strong><small>Distribuidos en 9 departamentos; prompts por auditar</small></article>
+          <article class="metric"><div class="metric-top"><span>Fuente editable del prototipo</span><span>03</span></div><strong class="accent blue">hq-dev</strong><small>Prototipo 3D · modo DEMO</small></article>
+          <article class="metric"><div class="metric-top"><span>Conexiones de producción</span><span>04</span></div><strong class="accent green">0 verificadas</strong><small>CRM, Supabase y runtimes pendientes de auditoría</small></article>
+        </div>
+
+        <div class="grid overview-grid">
+          <article class="card">
+            <h3>Lectura ejecutiva</h3>
+            <p>La carpeta disponible contiene el diseño y un prototipo navegable de la sede 3D. El panel enseña departamentos, misiones y controles como una experiencia visual; la auditoría no encontró implementaciones de frontend CRM, worker, migraciones ni contratos de agentes en esta carpeta.</p>
+            <div class="notice" style="margin-top:16px"><span class="icon">◇</span><span><b>Separación clave:</b> el modelo 3D es una interfaz de diseño. No demuestra por sí solo que los agentes, el CRM o las integraciones estén conectados.</span></div>
+          </article>
+          <article class="card">
+            <h3>Estado de la carpeta</h3>
+            <div class="facts">
+              <div class="fact"><span>Fuente del prototipo</span><b>docs/03-wireframes/hq-dev/</b></div>
+              <div class="fact"><span>Último HTML congelado</span><b>prototipo-hq-v17.html</b></div>
+              <div class="fact"><span>Repositorio Git local</span><b class="status-text">No detectado</b></div>
+              <div class="fact"><span>Prueba de despliegue</span><b>No verificada</b></div>
+              <div class="fact"><span>Meta de rendimiento</span><b class="status-text">≥50 FPS sin validar</b></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="arquitectura" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">01 / Plano propuesto</span><h2>Arquitectura de control</h2><p>El CRM sigue siendo el punto de entrada. La orquestación organiza trabajos; los agentes y proveedores ejecutan tareas bajo permisos y límites definidos.</p></div><span class="section-note">Diseño provisional · validar antes de implementar</span></div>
+        <div class="architecture">
+          <div class="arch-row">
+            <article class="node" style="--tone:var(--gold)"><span class="num">A · INTERFAZ</span><h3>CRM RAI Agency</h3><p>Módulo AI Headquarters, solicitudes, estados y aprobaciones.</p><span class="state">Existente · auditar</span></article>
+            <article class="node" style="--tone:var(--purple)"><span class="num">B · CONTROL</span><h3>RAI Orchestrator</h3><p>Colas, prioridad, presupuesto, reintentos y estado de cada misión.</p><span class="state">Propuesto</span></article>
+            <article class="node" style="--tone:var(--blue)"><span class="num">C · EJECUCIÓN</span><h3>Adaptadores de agentes</h3><p>Hermes, OpenClaw y otros ejecutores conservan sus propios procesos.</p><span class="state">Pendiente de validar</span></article>
+          </div>
+          <div class="connector" aria-hidden="true">↓ · eventos, estados y resultados · ↓</div>
+          <div class="arch-services">
+            <div class="service"><b>Supabase existente</b><span>Postgres, Auth, RLS, Storage, Realtime y Functions por auditar</span></div>
+            <div class="service"><b>Hostinger</b><span>Runtime solo si el plan es VPS y soporta procesos persistentes</span></div>
+            <div class="service"><b>Qwen / Ollama local</b><span>Clasificación y mantenimiento económico; no exponer a Internet</span></div>
+            <div class="service"><b>GitHub</b><span>Ramas aisladas, revisión, pruebas y despliegue controlado</span></div>
+          </div>
+        </div>
+        <div class="notice" style="margin-top:13px"><span class="icon">i</span><span>La arquitectura aún no es una decisión cerrada. No se asumirá Docker, Redis, un segundo PostgreSQL ni acceso a APIs hasta revisar lo que ya existe y los límites de cada proveedor.</span></div>
+      </section>
+
+      <section id="departamentos" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">02 / Organización funcional</span><h2>Nueve departamentos · 36 puestos</h2><p>La estructura de abajo está reflejada en el diseño de HQ. Falta cotejarla con los agentes reales, sus instrucciones, herramientas, memoria y permisos.</p></div><span class="section-note">Diseño: 4 puestos por departamento · validar en auditoría</span></div>
+        <div class="grid dept-grid">
+          <article class="dept"><div class="dept-num">01</div><div><h3>Marketing y creatividad</h3><p>Contenido, campañas y producción audiovisual.</p><span class="tag">Caso prioritario</span></div></article>
+          <article class="dept"><div class="dept-num">02</div><div><h3>Dirección ejecutiva</h3><p>Prioridades, presupuesto y aprobaciones.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">03</div><div><h3>Ingeniería y desarrollo</h3><p>Apps, sitios, código y automatizaciones.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">04</div><div><h3>Ventas y desarrollo comercial</h3><p>Prospección, seguimiento y CRM.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">05</div><div><h3>Centro de control técnico</h3><p>Integraciones, ejecuciones y salud de servicios.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">06</div><div><h3>Auditoría y calidad</h3><p>Revisión, pruebas, evidencias y trazabilidad.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">07</div><div><h3>Soporte y onboarding</h3><p>Ayuda al cliente y puesta en marcha.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">08</div><div><h3>Recepción y entrada</h3><p>Clasificación inicial y derivación de solicitudes.</p><span class="tag">Diseño</span></div></article>
+          <article class="dept"><div class="dept-num">09</div><div><h3>Analítica y negocio</h3><p>Métricas, rendimiento y oportunidades.</p><span class="tag">Diseño</span></div></article>
+        </div>
+      </section>
+
+      <section id="inventario" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">03 / Mapa de archivos</span><h2>Lo que existe en Headquarters 3D</h2><p>Inventario superficial por nombres, estructura y documentación. Los archivos dentro de .playwright-mcp se contabilizaron, pero no se leyeron uno por uno.</p></div><span class="section-note">164 archivos · lectura únicamente</span></div>
+        <div class="file-list">
+          <div class="file-row"><code>docs/03-wireframes/hq-dev/</code><p>Fuente editable del prototipo: HTML, estilos, lógica, imágenes y modelos GLB.</p><span class="file-state">PRESENTE</span></div>
+          <div class="file-row"><code>docs/03-wireframes/prototipo-hq-v0…v17.html</code><p>Versiones congeladas; v17 es el paquete más reciente observado.</p><span class="file-state">PRESENTE</span></div>
+          <div class="file-row"><code>docs/00-handoff/</code><p>Handoff maestro HTML v1.0 y PDF. Esta página toma su lenguaje visual como referencia.</p><span class="file-state">PRESENTE</span></div>
+          <div class="file-row"><code>docs/ESTADO-SESION.md · ADR-001</code><p>Estado de trabajo, decisiones MVP y temas aún abiertos.</p><span class="file-state">PRESENTE</span></div>
+          <div class="file-row"><code>scripts/</code><p>Servidor local, empaquetado HTML, comprobación de prototipo y utilidades.</p><span class="file-state">PRESENTE</span></div>
+          <div class="file-row"><code>web/ · workers/mission-engine/ · supabase/</code><p>Solo aparecen marcadores .gitkeep; no hay implementación, migración ni seed en esta carpeta.</p><span class="file-state pending">POR AUDITAR EN SUS FUENTES</span></div>
+          <div class="file-row"><code>.playwright-mcp/</code><p>91 elementos de capturas y registros, principalmente archivos YAML y logs.</p><span class="file-state muted">NO LEÍDOS</span></div>
+          <div class="file-row"><code>package.json · lockfile · .git/</code><p>No detectados en la raíz inventariada; no se pudo comprobar rama ni historial Git.</p><span class="file-state muted">NO DETECTADOS</span></div>
+        </div>
+      </section>
+
+      <section id="roadmap" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">04 / Secuencia de trabajo</span><h2>Roadmap por gates</h2><p>Avanzar en orden; cada fase deja evidencia breve y una condición clara antes de abrir la siguiente.</p></div><span class="section-note">1 fase completada · 6 pendientes</span></div>
+        <div class="phase-grid">
+          <article class="phase done"><span class="phase-number">01</span><span class="phase-status">Completada</span><h3>Inventario de Headquarters 3D</h3><p>Lectura de estructura, estado, prototipo editable, dependencias observables y carpetas vacías.</p><ul><li>164 archivos; ningún cambio en el proyecto.</li><li>Sin Git detectado; CRM y agentes no están en esta ruta.</li></ul></article>
+          <article class="phase"><span class="phase-number">02</span><span class="phase-status">Pendiente</span><h3>Auditar los 36 agentes existentes</h3><p>Reutilizar el sistema actual; no crear agentes duplicados ni ejecutarlos todos a la vez.</p><ul><li>Mapear rol, prompt, herramientas, memoria, permisos y runtime.</li><li>Registrar solapamientos, dependencias y propietario de cada agente.</li></ul></article>
+          <article class="phase"><span class="phase-number">03</span><span class="phase-status">Pendiente</span><h3>Auditar CRM y Supabase</h3><p>Entender el sistema real antes de diseñar conexiones o tablas nuevas.</p><ul><li>Revisar esquema, RLS, Auth, Storage, Edge Functions y conexiones.</li><li>No mostrar ni solicitar claves, tokens o valores secretos.</li></ul></article>
+          <article class="phase"><span class="phase-number">04</span><span class="phase-status">Pendiente</span><h3>Confirmar runtimes y hosting</h3><p>Verificar capacidades reales de Hostinger, Hermes, OpenClaw y Qwen/Ollama.</p><ul><li>Confirmar plan, sistema, recursos, ubicación, backups y versiones.</li><li>Comprobar APIs y límites; mantener los gateways privados.</li></ul></article>
+          <article class="phase"><span class="phase-number">05</span><span class="phase-status">Pendiente</span><h3>Diseñar AI Headquarters integrado</h3><p>Definir el módulo del CRM con la arquitectura existente como base.</p><ul><li>Separar orquestador, adaptadores y ejecutores.</li><li>Elegir colas y persistencia solo tras detectar necesidades reales.</li></ul></article>
+          <article class="phase"><span class="phase-number">06</span><span class="phase-status">Pendiente</span><h3>Implementar en entorno aislado</h3><p>Rama o entorno de prueba, revisión de cambios y rollback disponible.</p><ul><li>Permisos mínimos, separación por cliente, logs y backups restaurables.</li><li>Nada de cambios destructivos o producción sin aprobación explícita.</li></ul></article>
+          <article class="phase"><span class="phase-number">07</span><span class="phase-status">Pendiente</span><h3>Validar una misión pequeña</h3><p>Probar primero una tarea de bajo riesgo de principio a fin.</p><ul><li>Enviar un trabajo de guion a un agente y registrar estado y resultado.</li><li>Validar coste, reintento, aprobación y trazas antes de escalar.</li></ul></article>
+        </div>
+      </section>
+
+      <section id="operacion" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">05 / Límites de operación</span><h2>Seguridad, coste y revisión</h2><p>Los controles son parte del diseño operativo, no una fase posterior.</p></div></div>
+        <div class="grid control-grid">
+          <article class="control"><span class="symbol">◈</span><h3>Secretos fuera de informes</h3><p>No copiar claves API, tokens, contraseñas, .env ni credenciales de Supabase/SSH a HTML, prompts, logs o PRs.</p></article>
+          <article class="control"><span class="symbol">⌁</span><h3>Acceso mínimo y privado</h3><p>No dar acceso global al CRM. Aislar por cliente; proteger Gateway de OpenClaw con acceso privado y autenticado.</p></article>
+          <article class="control"><span class="symbol">⟲</span><h3>Cambios reversibles</h3><p>Clasificar antes de mover archivos. Dudosos se quedan; archivar solo con evidencia, respaldo y aprobación.</p></article>
+          <article class="control"><span class="symbol">✓</span><h3>Revisión con evidencia</h3><p>Cambios en rama aislada, manifiesto de hallazgos, pruebas acordes y PR antes de aceptar mantenimiento.</p></article>
+          <article class="control"><span class="symbol">◷</span><h3>Automatización semanal</h3><p>La auditoría económica de domingo sigue siendo una idea; no activar hasta validar el flujo y sus protecciones.</p></article>
+          <article class="control"><span class="symbol">↗</span><h3>Proveedores y rendimiento</h3><p>Un VPS puede alojar workers si el plan lo permite; no se afirmará que acelera generación remota en Flow o ChatGPT.</p></article>
+        </div>
+      </section>
+
+      <section id="decisiones" data-searchable>
+        <div class="section-head"><div><span class="section-kicker">06 / Registro de decisiones</span><h2>Definido y por confirmar</h2><p>Las decisiones de diseño se distinguen de las capacidades que aún no se han verificado.</p></div></div>
+        <div class="grid decision-grid">
+          <article class="decision"><h3>Prototipo HQ <span class="label">Documentado</span></h3><p>Fuente editable en hq-dev; diseño para 9 salas y 36 puestos. El estado actual del demo no representa integración real.</p></article>
+          <article class="decision"><h3>CRM como centro <span class="label">Propuesto</span></h3><p>El módulo AI Headquarters se integraría al CRM existente si la auditoría confirma que el esquema y la arquitectura encajan.</p></article>
+          <article class="decision"><h3>Supabase existente <span class="label unknown">Por auditar</span></h3><p>Reutilizarlo si es viable; no desplegar un Postgres paralelo ni tocar producción antes de revisar.</p></article>
+          <article class="decision"><h3>Hostinger <span class="label unknown">Plan desconocido</span></h3><p>No asumir VPS, Docker ni procesos persistentes hasta confirmar el servicio contratado y sus recursos.</p></article>
+          <article class="decision"><h3>Hermes y OpenClaw <span class="label unknown">Instalación por confirmar</span></h3><p>Validar nombre, versión, ubicación, permisos y ejecución; conservar runtimes desacoplados.</p></article>
+          <article class="decision"><h3>Qwen / Ollama <span class="label unknown">Entorno por confirmar</span></h3><p>Confirmar modelo, hardware y ubicación. Si corre en el PC local, dependerá de que el equipo esté disponible.</p></article>
+          <article class="decision"><h3>Automatización dominical <span class="label unknown">No activada</span></h3><p>Primero validar inventario determinista, revisión humana, rama aislada, pruebas, evidencia y reversión.</p></article>
+          <article class="decision"><h3>Producción audiovisual <span class="label">Prioridad de uso</span></h3><p>Mejorar orquestación y paralelismo. Confirmar métodos oficiales y límites de cada servicio antes de automatizar.</p></article>
+        </div>
+      </section>
+
+      <footer class="footer"><strong>RAI AI Headquarters · Atlas de infraestructura</strong><span>Base visual: Handoff maestro v1.0 · Estado operativo: auditoría local inicial · Este documento no contiene secretos.</span></footer>
+    </div>
+  </main>
+  <script>
+    (function(){
+      var navLinks=[].slice.call(document.querySelectorAll('.nav a'));
+      var sections=[].slice.call(document.querySelectorAll('main section[id]'));
+      var search=document.getElementById('search');
+      function markActive(){var best=null;sections.forEach(function(section){if(section.getBoundingClientRect().top<180)best=section.id;});navLinks.forEach(function(link){link.classList.toggle('active',link.getAttribute('href')==='#'+best);});}
+      window.addEventListener('scroll',markActive,{passive:true});
+      navLinks.forEach(function(link){link.addEventListener('click',function(){navLinks.forEach(function(item){item.classList.remove('active');});link.classList.add('active');});});
+      search.addEventListener('input',function(){var query=search.value.trim().toLocaleLowerCase('es');document.querySelectorAll('[data-searchable]').forEach(function(section){section.classList.toggle('empty',query.length>0&&section.innerText.toLocaleLowerCase('es').indexOf(query)<0);});});
+    })();
+  </script>
+</body>
+</html>

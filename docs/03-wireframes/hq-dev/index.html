@@ -1,0 +1,115 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAI Headquarters 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="icon" type="image/png" href="img/logo-rai-64.png">
+<link rel="stylesheet" href="css/app.css">
+
+</head>
+<body>
+<a class="skip" href="#panel">Saltar al panel de operación</a>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <div class="mark"><img src="img/logo-rai-256.png" alt="RAI Agency" width="74" height="74"></div>
+      <div style="min-width:0">
+        <h1>RAI <span>HQ</span><i class="spark" aria-hidden="true"></i></h1>
+        <p>Sede de agentes del CRM RAI Agency</p>
+      </div>
+    </div>
+    <div class="status">
+      <button class="mission-chip" id="missionChip" type="button" aria-label="Ver misión activa"></button>
+      <div class="seg" role="group" aria-label="Origen de datos">
+        <button id="mDemo" class="demo" type="button" aria-pressed="true">DEMO</button>
+        <button id="mLive" type="button" aria-pressed="false" aria-disabled="true" aria-describedby="liveHint">LIVE</button>
+      </div>
+      <span id="liveHint" class="sr-only">Disponible cuando el HQ se conecte a Supabase staging en la fase 2.</span>
+      <div class="meter" role="meter" aria-label="Gasto de IA de hoy" aria-valuemin="0" id="meter">
+        <span>Gasto hoy</span><div class="track" aria-hidden="true"><div class="fill" id="spendFill"></div></div><b id="spendTxt">$0.000 / $5.00</b>
+      </div>
+      <label class="fx-control" for="fxMode">Efectos: <select id="fxMode"><option value="full">Completo</option><option value="reduced">Reducido</option><option value="off">Apagado</option></select></label>
+    </div>
+    <div class="actions">
+      <div class="bell">
+        <button class="btn icon w" id="bellBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="bellDrop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="lbl-wide">Avisos</span><span class="sr-only" id="bellSr">sin avisos nuevos</span>
+        </button>
+        <span class="count" id="bellCount" aria-hidden="true" hidden>0</span>
+        <div class="dropdown" id="bellDrop" role="region" aria-label="Avisos enviados por WhatsApp y CRM" hidden></div>
+      </div>
+      <button class="btn danger icon w" id="kill" type="button" aria-describedby="killHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <span class="lbl-wide" id="killLbl" aria-hidden="true">Pausar todo</span><span class="sr-only" id="killSr">Pausar todo</span>
+      </button>
+      <span id="killHint" class="sr-only">Detiene a los 36 agentes. Pide confirmación con un segundo clic.</span>
+    </div>
+  </header>
+
+  <main class="main nob" id="main">
+    <section class="banner" id="banner" aria-labelledby="bannerTitle" hidden></section>
+    <section class="kpis" id="kpis" aria-label="Indicadores de la sede"></section>
+
+    <section class="viewport" id="vp" aria-label="Sede">
+      <canvas id="gl" role="img" aria-label="Vista 3D de la sede con 9 salas y 36 puestos. Para navegar con teclado usa las etiquetas de sala o el Mapa 2D."></canvas>
+      <div class="lbls" id="lbls" role="group" aria-label="Salas"></div>
+      <div class="callout" id="callout" aria-hidden="true" hidden></div>
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+      <div class="vp-tools">
+        <div class="seg" role="group" aria-label="Vista de la sede">
+          <button id="v3d" type="button" aria-pressed="true">3D</button>
+          <button id="v2d" type="button" aria-pressed="false">Mapa 2D</button>
+        </div>
+        <button class="btn ghost" id="overview" type="button">Vista general</button>
+        <span class="tg" role="group" aria-label="Paneles"><button class="btn ghost" id="tgSide" type="button" aria-pressed="true" title="Mostrar/ocultar panel lateral (P)">Panel</button><button class="btn ghost" id="tgLog" type="button" aria-pressed="true" title="Mostrar/ocultar bitácora (L)">Bitácora</button><button class="btn ghost" id="tgKpi" type="button" aria-pressed="true" title="Mostrar/ocultar indicadores (K)">Indicadores</button></span>
+        <button class="btn ghost" id="tour" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span class="tl">Recorrido</span></button>
+        <button class="btn ghost" id="fsButton" type="button" aria-pressed="false" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span class="tl">Pantalla completa</span></button>
+        <button class="btn ghost legend-btn" id="legendBtn" type="button" aria-expanded="false" aria-controls="legend">Leyenda</button>
+      </div>
+      <div class="vp-hud" id="vpHud" hidden><div class="fs-top"><label class="fx-control">Efectos: <select id="fsFxMode" aria-label="Efectos en pantalla completa"><option value="full">Completo</option><option value="reduced">Reducido</option><option value="off">Apagado</option></select></label></div><div class="fs-kpis" id="fsKpis"></div><div class="fs-banner" id="fsBanner" hidden></div></div>
+      <button class="edge-tab" id="tabSide" type="button" hidden>Panel ◂</button><button class="edge-tab" id="tabLog" type="button" hidden>▴ Bitácora</button>
+      <div class="rz rz-v" id="rzV" role="separator" aria-orientation="vertical" aria-label="Ancho del panel lateral (arrastrar)" title="Arrastra para cambiar el ancho · doble clic restablece"><i></i></div><div class="rz rz-h" id="rzH" role="separator" aria-orientation="horizontal" aria-label="Alto de la bitácora (arrastrar)" title="Arrastra para cambiar el alto · doble clic restablece"><i></i></div>
+      <details class="control-help" id="controlHelp"><summary>Controles (?)</summary><button type="button" class="ch-x" id="controlHelpClose" aria-label="Cerrar controles">×</button><dl><dt>Arrastrar</dt><dd>Rotar</dd><dt>Clic derecho o Mayús + arrastrar</dt><dd>Desplazar</dd><dt>Rueda o pellizco</dt><dd>Zoom</dd><dt>Flechas / WASD</dt><dd>Desplazar</dd><dt>Q / E</dt><dd>Rotar</dd><dt>+ / −</dt><dd>Zoom</dd><dt>R</dt><dd>Vista general</dd><dt>1–9</dt><dd>Ir a una sala</dd><dt>F</dt><dd>Pantalla completa</dd><dt>Esc</dt><dd>Cerrar o salir</dd></dl></details>
+      <div class="legend" id="legend" hidden></div>
+      <div class="now" id="now" aria-hidden="true" hidden></div>
+      <div class="map2d" id="map2d" hidden></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="veil" id="veil" hidden><div>Pausado: kill switch activo</div></div>
+      <div class="loading" id="loading"><div class="row"><img class="load-logo" src="img/logo-rai-256.png" alt="RAI Agency" width="132" height="132"><div class="bar-l" aria-hidden="true"><i></i></div><span>Cargando la sede…</span></div></div>
+      <output id="debug" aria-label="Rendimiento de la vista 3D">FPS — · draw calls —</output>
+      <div class="card" id="card" role="dialog" aria-modal="false" aria-labelledby="cardTitle" hidden></div>
+    </section>
+
+    <aside class="side" aria-label="Panel de operación">
+      <div class="tabs" role="tablist" id="tabs" aria-label="Secciones"></div>
+      <div class="panel" id="panel" role="tabpanel" tabindex="-1"></div>
+    </aside>
+
+    <section class="log" id="logBox" aria-labelledby="logTitle" data-f="all">
+      <header>
+        <h2 id="logTitle">Bitácora de eventos <span class="muted mono xs" id="seqTxt">seq 0</span></h2>
+        <div class="seg" role="group" aria-label="Filtrar bitácora">
+          <button type="button" data-lf="all" aria-pressed="true">Todo</button>
+          <button type="button" data-lf="task" aria-pressed="false">Tareas</button>
+          <button type="button" data-lf="ap" aria-pressed="false">Aprobaciones</button>
+          <button type="button" data-lf="err" aria-pressed="false">Fallos</button>
+        </div>
+      </header>
+      <ol id="log" aria-label="Eventos, el más reciente primero"></ol>
+    </section>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<div class="sr-only" aria-live="assertive" id="liveA"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="js/app.js"></script>
+</body></html>

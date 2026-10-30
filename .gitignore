@@ -1,0 +1,34 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Cloudflare
+.wrangler/
+.dev.vars
+
+# Blender
+*.blend1
+*.blend2
+blender/exports/*
+!blender/exports/.gitkeep
+
+# SO
+.DS_Store
+Thumbs.db
+
+.playwright-mcp/
+RECURSOS YOUTUBE/
+runtime-data/
+*.zip
+.hq-editor.lock
+docs/03-wireframes/prototipo-hq-v*.html
+!docs/03-wireframes/prototipo-hq-v[0-5].html

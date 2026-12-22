@@ -851,7 +851,7 @@ window.RAI_SCENE = (() => {
           const p = o.curve.getPointAt(u);
           const tan = o.curve.getTangentAt(u);
           o.group.position.copy(p);
-          o.model.rotation.y = Math.atan2(tan.x, tan.z) + Math.PI;
+          o.model.rotation.y = Math.atan2(tan.x, tan.z);
         } else {
           o.group.position.y = Math.sin(t * 1.7 + o.phase) * 0.018;
         }

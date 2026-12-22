@@ -693,6 +693,11 @@ button:focus-visible, input:focus-visible {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
+}
+
+.stage-title > div {
+  min-width: 0;
 }
 
 .stage-title-mark {

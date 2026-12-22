@@ -66,9 +66,16 @@ window.RAI_SCENE = (() => {
     target: new THREE.Vector3(0, 8.3, 0)
   };
 
-  // Real FPS telemetry
+  // Real FPS telemetry & orbit/animation throttling
   let fpsFrames = 0;
   let fpsLast = performance.now();
+  let lastOrbitAt = 0;
+  let simTick = 0;
+  let activeOrbitPixelScale = 1;
+  const matCache = new Map();
+  const avatarRingGeo = new THREE.TorusGeometry(0.43, 0.024, 6, 28);
+  const avatarSelGeo = new THREE.TorusGeometry(0.55, 0.02, 5, 32);
+  const avatarMarkerGeo = new THREE.SphereGeometry(0.075, 8, 6);
 
   let callbacks = {
     onSelectAgent: () => {},
@@ -85,7 +92,87 @@ window.RAI_SCENE = (() => {
   }
 
   function mat(color, roughness = 0.7, metalness = 0.05, extra = {}) {
-    return new THREE.MeshLambertMaterial({ color, ...extra });
+    const em = extra.emissive ? (extra.emissive.isColor ? extra.emissive.getHexString() : String(extra.emissive)) : '';
+    const key = `${color}|${em}|${extra.emissiveIntensity || 0}|${extra.side || 0}|${extra.transparent ? 1 : 0}|${extra.opacity ?? 1}`;
+    let m = matCache.get(key);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color, ...extra });
+      matCache.set(key, m);
+    }
+    return m;
+  }
+
+  function batchStaticGroup(root) {
+    root.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const relMat = new THREE.Matrix4();
+    const buckets = new Map();
+    const toRemove = [];
+
+    root.traverse(obj => {
+      if (!obj.isMesh || obj.isSkinnedMesh || obj.isInstancedMesh) return;
+      if (obj.userData.dynamic || obj.userData.noBatch) return;
+      let p = obj.parent;
+      while (p && p !== root) {
+        if (p.userData.dynamic || p.userData.noBatch) return;
+        p = p.parent;
+      }
+      const m = obj.material;
+      if (!m || Array.isArray(m) || (m.transparent && m !== materials.glass)) return;
+      if (!obj.geometry?.attributes?.position) return;
+      let list = buckets.get(m.uuid);
+      if (!list) {
+        list = { material: m, meshes: [] };
+        buckets.set(m.uuid, list);
+      }
+      list.meshes.push(obj);
+    });
+
+    buckets.forEach(({ material, meshes }) => {
+      if (meshes.length < 2) return;
+      const parts = [];
+      let totalVerts = 0;
+      for (const mesh of meshes) {
+        const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+        relMat.multiplyMatrices(rootInv, mesh.matrixWorld);
+        g.applyMatrix4(relMat);
+        const pos = g.attributes.position;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        if (!g.attributes.uv) {
+          g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+        }
+        parts.push(g);
+        totalVerts += pos.count;
+        toRemove.push(mesh);
+      }
+      const posArr = new Float32Array(totalVerts * 3);
+      const normArr = new Float32Array(totalVerts * 3);
+      const uvArr = new Float32Array(totalVerts * 2);
+      let vOffset = 0;
+      for (const g of parts) {
+        const p = g.attributes.position;
+        const n = g.attributes.normal;
+        const u = g.attributes.uv;
+        posArr.set(p.array, vOffset * 3);
+        normArr.set(n.array, vOffset * 3);
+        uvArr.set(u.array, vOffset * 2);
+        vOffset += p.count;
+        g.dispose();
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      merged.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+      merged.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+      const batched = new THREE.Mesh(merged, material);
+      batched.userData.noBatch = true;
+      batched.matrixAutoUpdate = false;
+      batched.updateMatrix();
+      root.add(batched);
+    });
+
+    for (const mesh of toRemove) {
+      if (mesh.parent) mesh.parent.remove(mesh);
+    }
   }
 
   function box(parent, w, h, d, material, x, y, z, cast = false, receive = true) {
@@ -415,8 +502,9 @@ window.RAI_SCENE = (() => {
         cyl(floorGroup, 0.75, 0.85, 0.14, 24, dark, cx, 0.12, 4.1, false);
         coreHolo = new THREE.Mesh(
           new THREE.IcosahedronGeometry(0.42, 0),
-          new THREE.MeshStandardMaterial({ color: '#a28be5', emissive: '#7f66d9', emissiveIntensity: 0.9, wireframe: true })
+          new THREE.MeshBasicMaterial({ color: '#a28be5', wireframe: true })
         );
+        coreHolo.userData.dynamic = true;
         coreHolo.position.set(cx, 1.15, 4.1);
         floorGroup.add(coreHolo);
       }
@@ -529,6 +617,9 @@ window.RAI_SCENE = (() => {
     sign.position.set(-12.55, 2.05, 6.1);
     sign.rotation.y = -0.25;
     g.add(sign);
+
+    batchStaticGroup(g);
+    g.userData.dynamic = true;
   }
 
   function buildArchitecture() {
@@ -583,8 +674,8 @@ window.RAI_SCENE = (() => {
 
     // Grand entrance walkway + twin reflecting water pools
     box(scene, 7.6, 0.1, 7.2, mat('#253142', 0.85, 0.1), 0, -0.14, 11.4, false);
-    const poolWater = new THREE.MeshStandardMaterial({
-      color: '#1b1140', roughness: 0.05, metalness: 0.42
+    const poolWater = new THREE.MeshPhongMaterial({
+      color: '#1b1140', shininess: 90, specular: '#5b3fa6'
     });
     for (const px of [-7.8, 7.8]) {
       box(scene, 6.2, 0.14, 5.8, mat('#20132E', 0.7), px, -0.22, 11.4, false);
@@ -616,20 +707,23 @@ window.RAI_SCENE = (() => {
     cyl(scene, 2.2, 2.5, 0.22, 32, materials.dark, 0, roofY + 0.28, 0, false);
     roofCrystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.05, 0),
-      new THREE.MeshStandardMaterial({ color: '#e6c26e', metalness: 0.9, roughness: 0.14, emissive: '#8c6622', emissiveIntensity: 0.45 })
+      new THREE.MeshPhongMaterial({ color: '#e6c26e', shininess: 100, specular: '#fff2c2', emissive: '#8c6622', emissiveIntensity: 0.45 })
     );
     roofCrystal.position.set(0, 23.15, 0);
     roofCrystal.castShadow = false;
+    roofCrystal.userData.dynamic = true;
     scene.add(roofCrystal);
 
     gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.038, 10, 64), materials.accent);
     gyroRing1.position.set(0, 23.15, 0);
     gyroRing1.rotation.x = Math.PI / 3;
+    gyroRing1.userData.dynamic = true;
     scene.add(gyroRing1);
 
     gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.028, 10, 64), materials.metal);
     gyroRing2.position.set(0, 23.15, 0);
     gyroRing2.rotation.y = Math.PI / 4;
+    gyroRing2.userData.dynamic = true;
     scene.add(gyroRing2);
 
     const logoTex = canvasTexture((g, w, h) => {
@@ -661,6 +755,7 @@ window.RAI_SCENE = (() => {
     scene.add(liftGlass);
 
     liftCar = new THREE.Group();
+    liftCar.userData.dynamic = true;
     box(liftCar, 1.28, 2.25, 1.15, mat('#20132E', 0.34, 0.55), 0, 0, 0);
     const liftFace = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.85), new THREE.MeshBasicMaterial({ color: '#AB75E5', transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
     liftFace.position.set(0, 0.02, 0.59);
@@ -757,6 +852,7 @@ window.RAI_SCENE = (() => {
     });
 
     buildDataCenter();
+    batchStaticGroup(scene);
   }
 
   function buildForest() {
@@ -830,6 +926,8 @@ window.RAI_SCENE = (() => {
     [trunkInst, tier1Inst, tier2Inst, tier3Inst, tier4Inst].forEach(inst => {
       inst.count = placed;
       inst.instanceMatrix.needsUpdate = true;
+      inst.matrixAutoUpdate = false;
+      inst.updateMatrix();
       scene.add(inst);
     });
 
@@ -854,6 +952,8 @@ window.RAI_SCENE = (() => {
     }
     rockInst.count = rPlaced;
     rockInst.instanceMatrix.needsUpdate = true;
+    rockInst.matrixAutoUpdate = false;
+    rockInst.updateMatrix();
     scene.add(rockInst);
 
     // 2. 110 Instanced Forest Shrubs + 220 Instanced Grass Tufts (2 draw calls total!)
@@ -878,6 +978,8 @@ window.RAI_SCENE = (() => {
     }
     shrubInst.count = sPlaced;
     shrubInst.instanceMatrix.needsUpdate = true;
+    shrubInst.matrixAutoUpdate = false;
+    shrubInst.updateMatrix();
     scene.add(shrubInst);
 
     const grassGeo = new THREE.ConeGeometry(0.18, 0.72, 4);
@@ -901,6 +1003,8 @@ window.RAI_SCENE = (() => {
     }
     grassInst.count = gPlaced;
     grassInst.instanceMatrix.needsUpdate = true;
+    grassInst.matrixAutoUpdate = false;
+    grassInst.updateMatrix();
     scene.add(grassInst);
   }
 
@@ -987,6 +1091,7 @@ window.RAI_SCENE = (() => {
       for (const fz of [-2.4, 0.0]) {
         cyl(dc, 0.85, 0.9, 0.2, 16, chassisMat, cx, 13.68, fz, false);
         const fan = new THREE.Group();
+        fan.userData.dynamic = true;
         fan.position.set(cx, 13.78, fz);
         box(fan, 1.4, 0.04, 0.16, materials.accent, 0, 0, 0, false, false);
         box(fan, 0.16, 0.04, 1.4, materials.accent, 0, 0, 0, false, false);
@@ -1048,11 +1153,14 @@ window.RAI_SCENE = (() => {
       for (let i = 0; i < 4; i++) {
         const color = i % 2 === 0 ? '#AB75E5' : '#335AD4';
         const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color }));
+        pkt.userData.dynamic = true;
         pkt.position.set(bridgeX, bridgeY + 0.35, i % 2 === 0 ? -0.1 : -0.9);
         scene.add(pkt);
         dcPackets.push({ mesh: pkt, phase: i * 0.25 + bIdx * 0.13, dir: i % 2 === 0 ? 1 : -1, y: bridgeY + 0.35, z: i % 2 === 0 ? -0.1 : -0.9 });
       }
     });
+    batchStaticGroup(dc);
+    dc.userData.dynamic = true;
   }
 
   function makeLabelSprite(agent) {
@@ -1312,17 +1420,17 @@ window.RAI_SCENE = (() => {
     group.add(model);
 
     const status = statusColor(agent);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.024, 7, 36), new THREE.MeshBasicMaterial({ color: status, transparent: true, opacity: 0.88 }));
+    const ring = new THREE.Mesh(avatarRingGeo, new THREE.MeshBasicMaterial({ color: status, transparent: true, opacity: 0.88 }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.035;
     group.add(ring);
 
-    const selection = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 6, 40), new THREE.MeshBasicMaterial({ color: '#e8c97a', transparent: true, opacity: 0 }));
+    const selection = new THREE.Mesh(avatarSelGeo, new THREE.MeshBasicMaterial({ color: '#e8c97a', transparent: true, opacity: 0 }));
     selection.rotation.x = -Math.PI / 2;
     selection.position.y = 0.045;
     group.add(selection);
 
-    const marker = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: status }));
+    const marker = new THREE.Mesh(avatarMarkerGeo, new THREE.MeshBasicMaterial({ color: status }));
     marker.position.set(0.28, 1.78, 0);
     group.add(marker);
 
@@ -1346,7 +1454,7 @@ window.RAI_SCENE = (() => {
     }
 
     const home = new THREE.Vector3(cx + p[0], 0.05, p[1]);
-    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve: null, home, phase: agent.index * 0.091, currentAction: '', walk: false, baseY: floor, floorGroup: floorGroups[d.floor] };
+    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve: null, home, phase: agent.index * 0.091, currentAction: '', walk: false, baseY: floor, floorGroup: floorGroups[d.floor], dtAcc: 0 };
     model.traverse(node => { if (node.isSkinnedMesh || node.isMesh) pickMeshes.push(node); });
     setAgentAnimation(agent);
     if (mixer) mixer.update(0.45);
@@ -1408,6 +1516,7 @@ window.RAI_SCENE = (() => {
       new THREE.SphereGeometry(125, 32, 20),
       new THREE.MeshBasicMaterial({ map: makeSkyTexture('night'), side: THREE.BackSide, depthWrite: false })
     );
+    skyDome.userData.dynamic = true;
     scene.add(skyDome);
 
     hemiLight = new THREE.HemisphereLight('#e4d8f8', '#1d142c', 1.35);
@@ -1460,8 +1569,8 @@ window.RAI_SCENE = (() => {
     if (!o || !controls || !camera) return;
     const p = new THREE.Vector3();
     o.group.getWorldPosition(p);
-    p.y += 1.0;
-    flyTo(new THREE.Vector3(p.x + 8, p.y + 4.1, p.z + 13), p);
+    p.y += 1.05;
+    flyTo(new THREE.Vector3(p.x + 5.2, p.y + 1.55, p.z + 6.4), p);
   }
 
   function resetCamera() {
@@ -1471,9 +1580,12 @@ window.RAI_SCENE = (() => {
 
   function updateSelection() {
     Object.entries(agent3D).forEach(([id, o]) => {
-      o.selection.material.opacity = id === selectedAgent ? 0.95 : 0;
-      o.selection.scale.setScalar(id === selectedAgent ? 1.1 : 1);
-      o.label.visible = showLabels || id === selectedAgent;
+      const sel = id === selectedAgent;
+      o.selection.visible = sel;
+      o.selection.material.opacity = sel ? 0.95 : 0;
+      o.selection.scale.setScalar(sel ? 1.1 : 1);
+      o.selection.updateMatrix();
+      o.label.visible = showLabels || sel;
     });
   }
 
@@ -1530,11 +1642,32 @@ window.RAI_SCENE = (() => {
       }
     }
 
-    if (!paused && !isOrbiting) {
+    const now = performance.now();
+    const orbitActive = isOrbiting || camGoal.active || (now - lastOrbitAt < 320);
+    const targetScale = orbitActive ? 0.72 : 1;
+    if (renderer && targetScale !== activeOrbitPixelScale) {
+      activeOrbitPixelScale = targetScale;
+      renderer.setPixelRatio(targetScale);
+      const wrap = document.getElementById('sceneWrap');
+      if (wrap) renderer.setSize(Math.max(1, wrap.clientWidth), Math.max(1, wrap.clientHeight), false);
+    }
+
+    if (!paused && !orbitActive) {
+      simTick = (simTick + 1) & 1023;
       for (const a of agents) {
         const o = agent3D[a.id];
         if (!o || !o.floorGroup.visible) continue;
-        if (o.mixer) o.mixer.update(dt);
+        if (o.mixer) {
+          if (o.walk) {
+            o.mixer.update(dt);
+          } else {
+            o.dtAcc += dt;
+            if ((a.index & 3) === (simTick & 3)) {
+              o.mixer.update(o.dtAcc);
+              o.dtAcc = 0;
+            }
+          }
+        }
         if (o.walk && o.curve) {
           const u = (t * 0.045 + o.phase) % 1;
           o.curve.getPoint(u, _tmpVec);
@@ -1590,12 +1723,12 @@ window.RAI_SCENE = (() => {
 
     // Live FPS readout every 500ms
     fpsFrames++;
-    const now = performance.now();
-    if (now - fpsLast >= 500) {
-      const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+    const fpsNow = performance.now();
+    if (fpsNow - fpsLast >= 500) {
+      const fps = Math.round((fpsFrames * 1000) / (fpsNow - fpsLast));
       callbacks.onFps(fps);
       fpsFrames = 0;
-      fpsLast = now;
+      fpsLast = fpsNow;
     }
   }
 
@@ -1647,8 +1780,9 @@ window.RAI_SCENE = (() => {
       controls.minPolarAngle = 0.12;
       controls.enablePan = true;
       controls.panSpeed = 0.75;
-      controls.addEventListener('start', () => { camGoal.active = false; isOrbiting = true; });
-      controls.addEventListener('end', () => { isOrbiting = false; });
+      controls.addEventListener('start', () => { camGoal.active = false; isOrbiting = true; lastOrbitAt = performance.now(); });
+      controls.addEventListener('end', () => { isOrbiting = false; lastOrbitAt = performance.now(); });
+      canvas.addEventListener('wheel', () => { lastOrbitAt = performance.now(); }, { passive: true });
 
       clock = new THREE.Clock();
       buildEnvironment();

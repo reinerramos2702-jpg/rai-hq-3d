@@ -118,9 +118,20 @@ window.RAI_DATA = (() => {
     task: TASKS[r[0]] || 'Disponible para recibir una misión',
     progress: RUNNING.has(r[0]) ? 35 + (i * 7) % 55 : 0,
     model: MODEL_BY_DEPT[r[2]],
+    llmModel: (r[0].includes('DIR') || r[0].startsWith('CORE') || r[0] === 'AUD-01')
+      ? 'gemini-2.5-pro'
+      : (r[0].startsWith('REC') || r[0].startsWith('SUP') || r[0].includes('QA'))
+        ? 'gemini-2.5-flash-lite'
+        : 'gemini-2.5-flash',
     skin: SKINS[i % SKINS.length],
     hair: HAIRS[i % HAIRS.length]
   }));
+
+  const GEMINI_MODELS = [
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', note: 'Razonamiento y dirección' },
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', note: 'Velocidad y ejecución' },
+    { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite', note: 'Ligero y bajo costo' }
+  ];
 
   const FACTORIES_DEFAULT = [
     {
@@ -167,7 +178,9 @@ window.RAI_DATA = (() => {
     atmosphere: 'night',
     qualityMode: 'performance',
     show3dLabels: false,
-    autoRotate: false
+    autoRotate: false,
+    defaultGeminiModel: 'gemini-2.5-flash',
+    orchestratorUrl: ''
   };
 
   const feedItems = [
@@ -229,5 +242,5 @@ window.RAI_DATA = (() => {
     { provider: 'Desglose por Área', subCost: '42% Contenido · 28% Ventas', apiEquiv: '18% Web/Dev · 12% Cerebro', verdict: 'FOCO CEO: VENTAS & MEDIA', tone: 'purple', area: 'Datos DEMO ilustrativos' }
   ];
 
-  return { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS };
+  return { DEPTS, FLOOR_META, GEMINI_MODELS, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS };
 })();

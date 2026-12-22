@@ -6,13 +6,15 @@
 (() => {
   'use strict';
 
-  const { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS } = window.RAI_DATA;
+  const { DEPTS, FLOOR_META, GEMINI_MODELS, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS } = window.RAI_DATA;
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const LS_SETTINGS = 'rai.edificio.settings.v1';
   const LS_FACTORIES = 'rai.edificio.factories.v1';
+  const LS_AGENT_MODELS = 'rai.edificio.agentModels.v1';
+  const SS_GEMINI_KEY = 'rai.edificio.geminiKey.session';
 
   let settings = { ...SETTINGS_DEFAULT };
   try {
@@ -25,6 +27,32 @@
     const savedF = JSON.parse(localStorage.getItem(LS_FACTORIES) || 'null');
     if (Array.isArray(savedF) && savedF.length) factories = savedF;
   } catch (e) { /* ignore */ }
+
+  try {
+    const savedModels = JSON.parse(localStorage.getItem(LS_AGENT_MODELS) || 'null');
+    if (savedModels && typeof savedModels === 'object') {
+      agents.forEach(a => {
+        if (savedModels[a.id]) a.llmModel = savedModels[a.id];
+      });
+    }
+  } catch (e) { /* ignore */ }
+
+  const agentChats = {};
+  const meetingParticipants = ['DIR-01', 'WEB-DIR-01', 'MEDIA-DIR-01', 'CORE-01'];
+  const meetingStatus = { 'DIR-01': 'done', 'WEB-DIR-01': 'done', 'MEDIA-DIR-01': 'done', 'CORE-01': 'done' };
+  const meetingThread = [
+    {
+      sender: 'DIR-01',
+      role: 'agent',
+      model: (agents.find(x => x.id === 'DIR-01') || {}).llmModel || 'gemini-2.5-pro',
+      time: 'Ahora',
+      text: 'Sala de Reuniones lista. Menciona un agente con @ (ej. @WEB-DIR-01 o @DEV-01) para hablar directo con él, o escribe sin @ para que yo coordine entre pisos.'
+    }
+  ];
+  const meetingArtifacts = [
+    { title: 'SDD 00 · Contrato de Fábricas', meta: 'CEREBRO · docs/sdd/PLAN-MAESTRO-SDD.md', note: 'Pisos 1–3 Central, Piso 4 Web Factory, Piso 5 Media Factory.' },
+    { title: 'Control de Tokens & Rentabilidad', meta: 'DEMO · Vista 04', note: 'Listo para conectar telemetría real desde el Orquestador.' }
+  ];
 
   let selectedFloor = 4;
   let selectedAgent = 'CORE-01';
@@ -146,6 +174,133 @@
     $('#teamList').innerHTML = team.map(x =>
       `<button class="team-agent ${x.id === a.id ? 'selected' : ''}" data-agent="${x.id}" title="${esc(x.name)}">${x.id}</button>`
     ).join('');
+
+    const sel = $('#agentModelSelect');
+    if (sel) {
+      sel.innerHTML = GEMINI_MODELS.map(m =>
+        `<option value="${m.id}" ${a.llmModel === m.id ? 'selected' : ''}>${esc(m.label)} · ${esc(m.note)}</option>`
+      ).join('');
+    }
+    const badge = $('#agentModelBadge');
+    if (badge) badge.textContent = (a.llmModel || 'gemini-2.5-flash').toUpperCase();
+    renderAgentChat(a);
+  }
+
+  function getConnMode() {
+    if (settings.orchestratorUrl) return 'ORCHESTRATOR';
+    try { if (sessionStorage.getItem(SS_GEMINI_KEY)) return 'GEMINI_DIRECT'; } catch {}
+    return 'DEMO';
+  }
+
+  function renderAgentChat(a) {
+    const log = $('#agentChatLog');
+    const modeEl = $('#agentChatMode');
+    if (!log) return;
+    const mode = getConnMode();
+    if (modeEl) modeEl.textContent = mode === 'ORCHESTRATOR' ? 'ORQUESTADOR' : mode === 'GEMINI_DIRECT' ? 'GEMINI EN VIVO' : 'DEMO CONTEXTUAL';
+    const history = agentChats[a.id] || [
+      { role: 'agent', sender: a.id, model: a.llmModel, text: `Hola Reiner, soy ${a.name} (${a.id}) en Piso 0${DEPTS[a.dept].floor}. Ahora mismo: ${a.task}.` }
+    ];
+    agentChats[a.id] = history;
+    log.innerHTML = history.map(m => `
+      <div class="chat-msg ${m.role}">
+        <div class="chat-msg-head"><span>${esc(m.sender)}</span><span>${esc(m.model || '')}</span></div>
+        <div>${esc(m.text)}</div>
+      </div>`).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderMeeting() {
+    const pEl = $('#meetingParticipants');
+    const mBar = $('#mentionBar');
+    const tEl = $('#meetingThread');
+    const aEl = $('#meetingArtifacts');
+    const cBadge = $('#meetingConnBadge');
+    if (!pEl || !tEl) return;
+
+    const mode = getConnMode();
+    if (cBadge) cBadge.textContent = mode === 'ORCHESTRATOR' ? 'CONECTADO A ORQUESTADOR' : mode === 'GEMINI_DIRECT' ? 'GEMINI API EN VIVO' : 'MODO DEMO CONTEXTUAL';
+
+    const list = [...new Set([...meetingParticipants, selectedAgent])];
+    pEl.innerHTML = list.map(id => {
+      const st = meetingStatus[id] || 'done';
+      const label = st === 'working' ? 'Trabajando…' : st === 'waiting' ? 'Esperando respuesta' : 'Listo';
+      return `<span class="status-pill ${st}"><b>@${esc(id)}</b> · ${label}</span>`;
+    }).join('');
+
+    if (mBar) {
+      mBar.innerHTML = list.map(id => {
+        const ag = agents.find(x => x.id === id);
+        return `<button type="button" class="mention-chip" data-mention="${esc(id)}">@${esc(id)} <small style="opacity:.7;font-weight:500">${esc(ag?.llmModel?.replace('gemini-', '') || '')}</small></button>`;
+      }).join('');
+    }
+
+    tEl.innerHTML = meetingThread.map(m => `
+      <div class="chat-msg ${m.role}">
+        <div class="chat-msg-head"><span>${esc(m.sender)}</span><span>${esc(m.model || m.time || '')}</span></div>
+        <div>${esc(m.text)}</div>
+      </div>`).join('');
+    tEl.scrollTop = tEl.scrollHeight;
+
+    if (aEl) {
+      aEl.innerHTML = meetingArtifacts.map(art => `
+        <div class="detail-pair">
+          <small>${esc(art.meta)}</small>
+          <b>${esc(art.title)}</b>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px">${esc(art.note)}</div>
+        </div>`).join('');
+    }
+  }
+
+  async function askAgentLLM(agent, userText, history) {
+    const model = agent.llmModel || settings.defaultGeminiModel || 'gemini-2.5-flash';
+    const d = DEPTS[agent.dept];
+    const sysPrompt = `Eres ${agent.name} (${agent.id}), del departamento ${d.name} en el Piso 0${d.floor} de ${settings.buildingName}. Tu rol: ${agent.role}. Tu actividad actual: ${agent.task}. Tu límite operativo (${agent.level}): ${agent.limit}. Responde de forma concisa, práctica y en español a Reiner.`;
+
+    if (settings.orchestratorUrl) {
+      try {
+        const res = await fetch(`${settings.orchestratorUrl.replace(/\/$/, '')}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ agent_id: agent.id, model, message: userText, history: history.slice(-6), system: sysPrompt })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        return data.reply || data.text || 'Sin respuesta del orquestador.';
+      } catch (err) {
+        return `[Error Orquestador: ${err.message}] Modo respaldo: sigo en ${agent.task} (${model}).`;
+      }
+    }
+
+    let apiKey = '';
+    try { apiKey = sessionStorage.getItem(SS_GEMINI_KEY) || ''; } catch {}
+    if (apiKey) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'HTTP ' + res.status);
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Respuesta vacía de Gemini.';
+      } catch (err) {
+        return `[Error Gemini API: ${err.message}] Verifica tu clave o modelo ${model} en Configuraciones.`;
+      }
+    }
+
+    const q = userText.toLowerCase();
+    if (q.includes('qué haces') || q.includes('que haces') || q.includes('estado') || q.includes('trabaj')) {
+      return `Estoy en Piso 0${d.floor} (${d.name}) con modelo ${model}. Mi tarea actual: "${agent.task}" (${agent.progress}%). Límite: ${agent.limit}.`;
+    }
+    if (q.includes('mejora') || q.includes('idea') || q.includes('prop')) {
+      return `[${model} · DEMO] Como ${agent.name}, propongo automatizar un checklist previo en ${d.name} antes de pasar entregables a ${d.floor >= 4 ? 'QA' : 'DIR-01'}. ¿Quieres que lo convierta en orden?`;
+    }
+    return `[${model} · DEMO] Recibido: "${userText}". Opero bajo nivel ${agent.level} (${agent.limit}). Para respuestas reales con LLM, conecta tu Gemini API Key o Endpoint Orquestador en Configuraciones.`;
   }
 
   function renderFeed() {
@@ -309,6 +464,11 @@
     $('#cfgDeduplicate').checked = !!settings.deduplicateOrders;
     $('#cfgQualityMode').value = settings.qualityMode;
     $('#cfgLabels3d').checked = !!settings.show3dLabels;
+    if ($('#cfgDefaultGemini')) $('#cfgDefaultGemini').value = settings.defaultGeminiModel || 'gemini-2.5-flash';
+    if ($('#cfgOrchestratorUrl')) $('#cfgOrchestratorUrl').value = settings.orchestratorUrl || '';
+    if ($('#cfgGeminiKey')) {
+      try { $('#cfgGeminiKey').value = sessionStorage.getItem(SS_GEMINI_KEY) || ''; } catch {}
+    }
     $('#brandCrumb').textContent = settings.buildingName.toUpperCase();
     document.title = settings.buildingName + ' · Centro de Mando 3D';
   }
@@ -455,10 +615,92 @@
     settings.deduplicateOrders = $('#cfgDeduplicate').checked;
     settings.qualityMode = $('#cfgQualityMode').value;
     settings.show3dLabels = $('#cfgLabels3d').checked;
+    if ($('#cfgDefaultGemini')) settings.defaultGeminiModel = $('#cfgDefaultGemini').value;
+    if ($('#cfgOrchestratorUrl')) settings.orchestratorUrl = $('#cfgOrchestratorUrl').value.trim();
+    if ($('#cfgGeminiKey')) {
+      const k = $('#cfgGeminiKey').value.trim();
+      try {
+        if (k) sessionStorage.setItem(SS_GEMINI_KEY, k);
+        else sessionStorage.removeItem(SS_GEMINI_KEY);
+      } catch {}
+    }
     try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch {}
     window.RAI_SCENE.setQualityMode(settings.qualityMode);
     syncSettingsUI();
+    renderInspector();
+    renderMeeting();
     toast('Configuración guardada localmente');
+  });
+
+  // Per-Agent Gemini Model Switcher
+  $('#agentModelSelect')?.addEventListener('change', e => {
+    const a = agents.find(x => x.id === selectedAgent);
+    if (!a) return;
+    a.llmModel = e.target.value;
+    const map = {};
+    agents.forEach(x => { map[x.id] = x.llmModel; });
+    try { localStorage.setItem(LS_AGENT_MODELS, JSON.stringify(map)); } catch {}
+    renderInspector();
+    renderMeeting();
+    toast(`${a.id} ahora usa ${a.llmModel}`);
+  });
+
+  // Direct Chat in Inspector
+  $('#agentChatForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = $('#agentChatInput');
+    const text = input.value.trim();
+    const a = agents.find(x => x.id === selectedAgent);
+    if (!text || !a) return;
+    input.value = '';
+    const history = agentChats[a.id] || [];
+    history.push({ role: 'user', sender: 'Reiner', model: '', text });
+    agentChats[a.id] = history;
+    renderAgentChat(a);
+
+    const btn = $('#agentChatForm button[type="submit"]');
+    if (btn) btn.disabled = true;
+    const reply = await askAgentLLM(a, text, history);
+    history.push({ role: 'agent', sender: a.id, model: a.llmModel, text: reply });
+    if (btn) btn.disabled = false;
+    if (selectedAgent === a.id) renderAgentChat(a);
+  });
+
+  // Meeting Room @mention & Multi-Agent Chat
+  $('#mentionBar')?.addEventListener('click', e => {
+    const chip = e.target.closest('[data-mention]');
+    if (!chip) return;
+    const input = $('#meetingInput');
+    const tag = '@' + chip.dataset.mention + ' ';
+    if (!input.value.startsWith(tag)) input.value = tag + input.value.replace(/^@\S+\s*/, '');
+    input.focus();
+  });
+
+  $('#meetingForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = $('#meetingInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+
+    const match = text.match(/@([A-Z0-9-]+)/i);
+    const mentionedId = match ? match[1].toUpperCase() : '';
+    const targetAgent = (mentionedId && agents.find(x => x.id === mentionedId))
+      || agents.find(x => x.id === 'DIR-01')
+      || agents[0];
+
+    meetingThread.push({ role: 'user', sender: 'Reiner', model: mentionedId ? `→ @${targetAgent.id}` : '→ @DIR-01 (Central)', text });
+    meetingStatus[targetAgent.id] = 'working';
+    renderMeeting();
+
+    const btn = $('#meetingForm button[type="submit"]');
+    if (btn) btn.disabled = true;
+    const reply = await askAgentLLM(targetAgent, text, meetingThread);
+    const needsReply = reply.includes('?');
+    meetingStatus[targetAgent.id] = needsReply ? 'waiting' : 'done';
+    meetingThread.push({ role: 'agent', sender: targetAgent.id, model: targetAgent.llmModel, text: reply });
+    if (btn) btn.disabled = false;
+    renderMeeting();
   });
 
   $('#cfgExportBtn').addEventListener('click', () => {
@@ -584,6 +826,7 @@
   renderMissions();
   renderIdeas();
   renderGovernance();
+  renderMeeting();
   updateHud();
   $('#metricAgents').innerHTML = `${agents.length} <small>en torre</small>`;
   $('#metricRunning').innerHTML = String(agents.filter(a => a.state === 'RUNNING').length).padStart(2, '0') + ' <small>activos</small>';

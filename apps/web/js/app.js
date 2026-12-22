@@ -17,6 +17,7 @@
   let dirFilter = 'ALL';
   let dirQuery = '';
   let toastTimer = 0;
+  let lastFocusedEl = null;
 
   function toast(msg) {
     const el = $('#toast');
@@ -61,7 +62,9 @@
     };
     $('#crumbCurrent').textContent = crumbs[view] || 'RAI HQ';
 
+    window.RAI_SCENE.setViewActive?.(view === 'campus');
     if (view === 'campus') setTimeout(() => window.RAI_SCENE.resize(), 40);
+    if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function renderFloors() {
@@ -168,6 +171,10 @@
     renderFloors();
     renderInspector();
     updateHud();
+    const activeFloorBtn = $(`.floor-btn[data-floor="${selectedFloor}"]`);
+    if (activeFloorBtn && window.innerWidth <= 768) {
+      activeFloorBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
     if (focus && window.RAI_SCENE.isReady()) window.RAI_SCENE.focusFloor(selectedFloor);
   }
 
@@ -267,8 +274,19 @@
       </button>`).join('') || `<p style="color:var(--ink-muted)">Sin coincidencias.</p>`;
   }
 
-  function openModal(id) { $(id).classList.add('show'); }
-  function closeModal(id) { $(id).classList.remove('show'); }
+  function openModal(id) {
+    lastFocusedEl = document.activeElement;
+    $(id).classList.add('show');
+  }
+  function closeModal(id) {
+    const el = $(id);
+    if (!el.classList.contains('show')) return;
+    el.classList.remove('show');
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
+  }
 
   // Event Wiring
   $$('.rail-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
@@ -385,14 +403,40 @@
     if (e.key === ' ' && currentView === 'campus') { e.preventDefault(); $('#pauseBtn').click(); }
   });
 
-  // Pointer-reactive radial spotlight
-  document.addEventListener('pointermove', e => {
-    const card = e.target.closest('.spotlight-card');
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }, { passive: true });
+  // Pointer-reactive radial spotlight (desktop hover devices only, rAF-throttled)
+  if (window.matchMedia('(hover: hover)').matches) {
+    let spotRaf = 0;
+    let lastEvent = null;
+    document.addEventListener('pointermove', e => {
+      if (e.target && e.target.id === 'raiScene') return;
+      lastEvent = e;
+      if (spotRaf) return;
+      spotRaf = requestAnimationFrame(() => {
+        spotRaf = 0;
+        const ev = lastEvent;
+        const card = ev?.target?.closest?.('.spotlight-card');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      });
+    }, { passive: true });
+  }
+
+  // Animated Scroll-Edge Mask for horizontal mobile strips
+  function bindScrollMask(el) {
+    if (!el) return;
+    const sync = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('mask-left', el.scrollLeft > 8);
+      el.classList.toggle('mask-right', max > 8 && el.scrollLeft < max - 8);
+    };
+    el.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    requestAnimationFrame(sync);
+  }
+  bindScrollMask($('#floorList'));
+  bindScrollMask($('.stage-tools'));
 
   // Initial Render
   renderFloors();

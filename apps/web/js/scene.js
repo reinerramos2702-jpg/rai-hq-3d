@@ -19,7 +19,14 @@ window.RAI_SCENE = (() => {
   let selectedAgent = 'CORE-01';
 
   let raf = 0;
+  let viewActive = true;
+  let canvasEl = null;
+  let lastW = 0;
+  let lastH = 0;
+  let resizeRaf = 0;
   let renderer = null;
+  const _tmpVec = new THREE.Vector3();
+  const _tmpTan = new THREE.Vector3();
   let scene = null;
   let camera = null;
   let controls = null;
@@ -38,6 +45,7 @@ window.RAI_SCENE = (() => {
   let sunLight = null;
   let hemiLight = null;
   let atmosphereMode = 'night';
+  let isOrbiting = false;
   const dcFans = [];
   const dcBlinkers = [];
   const dcPackets = [];
@@ -258,15 +266,9 @@ window.RAI_SCENE = (() => {
   function addDesk(parent, x, y, z, color, woodMat, darkMat, metalMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
-    // Executive tabletop with dark chamfered trim
+    // Clean low-draw-call executive desk + dual monitor + chair
     box(g, 1.72, 0.08, 0.86, woodMat, 0, 0.84, 0);
-    box(g, 1.74, 0.03, 0.88, darkMat, 0, 0.8, 0, false);
-    for (const sx of [-0.74, 0.74]) {
-      for (const sz of [-0.32, 0.32]) box(g, 0.05, 0.78, 0.05, metalMat, sx, 0.4, sz);
-      box(g, 0.05, 0.05, 0.68, metalMat, sx, 0.03, 0, false);
-    }
-    // Primary ultrawide monitor + angled secondary display
-    box(g, 0.06, 0.24, 0.05, metalMat, 0, 0.98, -0.32, false);
+    box(g, 1.52, 0.78, 0.08, metalMat, 0, 0.4, -0.32);
     box(g, 0.94, 0.52, 0.045, darkMat, 0, 1.22, -0.28);
     const screen = new THREE.Mesh(
       new THREE.PlaneGeometry(0.88, 0.45),
@@ -274,26 +276,7 @@ window.RAI_SCENE = (() => {
     );
     screen.position.set(0, 1.22, -0.254);
     g.add(screen);
-
-    const sideMon = new THREE.Group();
-    sideMon.position.set(0.62, 1.18, -0.2);
-    sideMon.rotation.y = -0.38;
-    box(sideMon, 0.46, 0.36, 0.04, darkMat, 0, 0, 0);
-    const sideScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.42, 0.31),
-      new THREE.MeshBasicMaterial({ map: makeScreenTexture('SYS', color) })
-    );
-    sideScreen.position.set(0, 0, 0.022);
-    sideMon.add(sideScreen);
-    g.add(sideMon);
-
-    // Desk pad, keyboard & warm architect lamp
-    box(g, 0.68, 0.012, 0.28, mat('#151d29', 0.85), 0, 0.886, 0.14, false);
-    box(g, 0.44, 0.018, 0.14, metalMat, 0, 0.896, 0.14, false);
-    cyl(g, 0.07, 0.08, 0.03, 12, metalMat, -0.66, 0.895, -0.22, false);
-    cyl(g, 0.014, 0.014, 0.36, 8, metalMat, -0.66, 1.08, -0.22, false);
-    box(g, 0.18, 0.035, 0.08, mat('#f4d28b', 0.2, 0.1, { emissive: '#e8bd6b', emissiveIntensity: 1.1 }), -0.6, 1.25, -0.18, false, false);
-
+    box(g, 0.18, 0.04, 0.08, mat('#f4d28b', 0.2, 0.1, { emissive: '#e8bd6b', emissiveIntensity: 1.1 }), -0.6, 1.0, -0.18, false, false);
     addChair(g, 0, 0, 0.82, mat('#222c3c', 0.55, 0.28));
     parent.add(g);
   }
@@ -352,10 +335,6 @@ window.RAI_SCENE = (() => {
     box(floorGroup, 7.85, 0.13, 0.12, metal, cx, 3.22, 6.85, false);
     box(floorGroup, 7.75, 3.2, 0.18, mat('#293747', 0.82, 0.08), cx, 1.62, -7.0);
     box(floorGroup, 5.7, 2.45, 0.08, mat('#344254', 0.85), cx, 1.72, -6.87);
-
-    for (let k = 0; k < 11; k++) {
-      box(floorGroup, 0.025, 2.2, 0.035, mat(k % 2 ? '#68788a' : '#526274', 0.85), cx - 2.65 + k * 0.53, 1.68, -6.79, false);
-    }
 
     if (col < 2) {
       box(floorGroup, 0.12, 1.45, 6.7, mat('#364659', 0.82), cx + 3.94, 0.74, -2.9);
@@ -718,19 +697,24 @@ window.RAI_SCENE = (() => {
 
     // 12 High-Density Server Racks (6 on ground floor, 6 on upper mezzanine)
     const rackMat = mat('#0d0816', 0.45, 0.65);
+    const blinkGold = new THREE.MeshBasicMaterial({ color: '#DDAA53', transparent: true, opacity: 0.9 });
+    const blinkCobalt = new THREE.MeshBasicMaterial({ color: '#335AD4', transparent: true, opacity: 0.85 });
+    const blinkViolet = new THREE.MeshBasicMaterial({ color: '#AB75E5', transparent: true, opacity: 0.85 });
+    dcBlinkers.push(
+      { mat: blinkGold, phase: 0 },
+      { mat: blinkCobalt, phase: 1.4 },
+      { mat: blinkViolet, phase: 2.8 }
+    );
     [0.35, 6.0].forEach((baseY, tier) => {
       for (const rx of [-3.4, 0, 3.4]) {
         for (const rz of [-2.8, 1.8]) {
           box(dc, 1.45, 4.3, 2.2, rackMat, rx, baseY + 2.15, rz, false);
           box(dc, 1.5, 0.06, 2.26, tier === 0 ? cobaltLed : violetLed, rx, baseY + 4.32, rz, false, false);
-          // Front pulsing telemetry LED bars on each rack
           for (let b = 0; b < 4; b++) {
-            const ledM = new THREE.MeshBasicMaterial({ color: b === 0 ? '#DDAA53' : (tier === 0 ? '#335AD4' : '#AB75E5') });
-            const bar = new THREE.Mesh(unitBoxGeo, ledM);
+            const bar = new THREE.Mesh(unitBoxGeo, b === 0 ? blinkGold : (tier === 0 ? blinkCobalt : blinkViolet));
             bar.scale.set(1.1, 0.08, 0.05);
             bar.position.set(rx, baseY + 1.0 + b * 0.85, rz + 1.12);
             dc.add(bar);
-            dcBlinkers.push({ mat: ledM, phase: (rx + rz + b) * 0.7 + tier });
           }
         }
       }
@@ -1121,15 +1105,25 @@ window.RAI_SCENE = (() => {
     if (!renderer || !camera || !wrap) return;
     const w = Math.max(1, wrap.clientWidth);
     const h = Math.max(1, wrap.clientHeight);
+    if (w === lastW && h === lastH) return;
+    lastW = w;
+    lastH = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
 
+  function scheduleResize() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      resize();
+    });
+  }
+
   function pickAgent(e) {
-    if (!raycaster || !sceneReady) return;
-    const canvas = document.getElementById('raiScene');
-    const rect = canvas.getBoundingClientRect();
+    if (!raycaster || !sceneReady || !canvasEl) return;
+    const rect = canvasEl.getBoundingClientRect();
     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
@@ -1141,6 +1135,10 @@ window.RAI_SCENE = (() => {
   }
 
   function animate() {
+    if (!viewActive || document.hidden) {
+      raf = 0;
+      return;
+    }
     raf = requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.04);
     const t = clock.elapsedTime;
@@ -1155,17 +1153,17 @@ window.RAI_SCENE = (() => {
       }
     }
 
-    if (!paused) {
+    if (!paused && !isOrbiting) {
       for (const a of agents) {
         const o = agent3D[a.id];
         if (!o || !o.floorGroup.visible) continue;
         if (o.mixer) o.mixer.update(dt);
         if (o.walk && o.curve) {
           const u = (t * 0.045 + o.phase) % 1;
-          const p = o.curve.getPoint(u);
-          const tan = o.curve.getTangent(u);
-          o.group.position.copy(p);
-          o.model.rotation.y = Math.atan2(tan.x, tan.z);
+          o.curve.getPoint(u, _tmpVec);
+          o.curve.getTangent(u, _tmpTan);
+          o.group.position.copy(_tmpVec);
+          o.model.rotation.y = Math.atan2(_tmpTan.x, _tmpTan.z);
         } else {
           o.group.position.y = Math.sin(t * 1.7 + o.phase) * 0.018;
         }
@@ -1184,22 +1182,28 @@ window.RAI_SCENE = (() => {
         coreHolo.position.y = 1.15 + Math.sin(t * 2.1) * 0.08;
       }
       if (showFlows) {
-        commPackets.forEach(p => {
+        for (let i = 0; i < commPackets.length; i++) {
+          const p = commPackets[i];
           const u = (t * p.speed + p.phase) % 1;
-          p.mesh.position.copy(p.curve.getPoint(u));
+          p.curve.getPoint(u, _tmpVec);
+          p.mesh.position.copy(_tmpVec);
           p.mesh.scale.setScalar(0.78 + 0.22 * Math.sin(t * 7 + p.phase));
-        });
+        }
       }
       if (ambientParticles) ambientParticles.rotation.y = t * 0.002;
-      dcFans.forEach((f, idx) => { f.rotation.y = t * (idx % 2 === 0 ? 5.5 : -5.5); });
-      dcBlinkers.forEach(b => {
+      for (let idx = 0; idx < dcFans.length; idx++) {
+        dcFans[idx].rotation.y = t * (idx % 2 === 0 ? 5.5 : -5.5);
+      }
+      for (let i = 0; i < dcBlinkers.length; i++) {
+        const b = dcBlinkers[i];
         b.mat.opacity = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.2 + b.phase));
-      });
-      dcPackets.forEach(p => {
+      }
+      for (let i = 0; i < dcPackets.length; i++) {
+        const p = dcPackets[i];
         const u = (t * 0.45 + p.phase) % 1;
         const x = p.dir > 0 ? (-12.2 - u * 6.6) : (-18.8 + u * 6.6);
         p.mesh.position.set(x, p.y, p.z);
-      });
+      }
     }
 
     if (controls) controls.update();
@@ -1240,15 +1244,13 @@ window.RAI_SCENE = (() => {
     try {
       if (!window.THREE || !THREE.OrbitControls) throw new Error('Three.js no disponible');
       const canvas = document.getElementById('raiScene');
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      canvasEl = canvas;
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: window.innerWidth > 768, alpha: false, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(1);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.14;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = true;
+      renderer.shadowMap.enabled = false;
       renderer.physicallyCorrectLights = true;
 
       camera = new THREE.PerspectiveCamera(38, 1, 0.1, 180);
@@ -1257,19 +1259,22 @@ window.RAI_SCENE = (() => {
       controls = new THREE.OrbitControls(camera, canvas);
       controls.target.set(-5, 8.2, 0);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.065;
+      controls.dampingFactor = 0.12;
+      controls.rotateSpeed = 0.9;
+      controls.zoomSpeed = 1.2;
       controls.minDistance = 16;
       controls.maxDistance = 75;
       controls.maxPolarAngle = Math.PI * 0.49;
       controls.minPolarAngle = 0.12;
       controls.enablePan = true;
-      controls.panSpeed = 0.65;
-      controls.addEventListener('start', () => { camGoal.active = false; });
+      controls.panSpeed = 0.75;
+      controls.addEventListener('start', () => { camGoal.active = false; isOrbiting = true; });
+      controls.addEventListener('end', () => { isOrbiting = false; });
 
       clock = new THREE.Clock();
       buildEnvironment();
       resize();
-      window.addEventListener('resize', resize);
+      window.addEventListener('resize', scheduleResize, { passive: true });
 
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
@@ -1298,7 +1303,7 @@ window.RAI_SCENE = (() => {
     if (document.hidden) {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
-    } else if (sceneReady && !raf) {
+    } else if (sceneReady && viewActive && !raf) {
       clock.start();
       animate();
     }
@@ -1307,6 +1312,17 @@ window.RAI_SCENE = (() => {
   return {
     init,
     resize,
+    setViewActive(active) {
+      viewActive = Boolean(active);
+      if (!viewActive) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (sceneReady && !document.hidden && !raf) {
+        clock.start();
+        scheduleResize();
+        animate();
+      }
+    },
     focusFloor,
     focusAgent,
     resetCamera,

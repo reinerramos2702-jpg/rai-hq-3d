@@ -50,9 +50,28 @@
     }
   ];
   const meetingArtifacts = [
-    { title: 'SDD 00 · Contrato de Fábricas', meta: 'CEREBRO · docs/sdd/PLAN-MAESTRO-SDD.md', note: 'Pisos 1–3 Central, Piso 4 Web Factory, Piso 5 Media Factory.' },
-    { title: 'Control de Tokens & Rentabilidad', meta: 'DEMO · Vista 04', note: 'Listo para conectar telemetría real desde el Orquestador.' }
+    {
+      id: 'art-sdd-00',
+      type: 'doc',
+      title: 'SDD 00 · Contrato de Fábricas',
+      meta: 'CEREBRO · docs/sdd/PLAN-MAESTRO-SDD.md',
+      status: 'APPROVED',
+      note: 'Pisos 1–3 Central, Piso 4 Web Factory, Piso 5 Media Factory.',
+      content: '# SDD 00 · Visión y Arquitectura\n\n- Pisos 1–3: Estructura empresarial.\n- Piso 4: RAI Web Factory (@WEB-DIR-01).\n- Piso 5: RAI Media Factory (@MEDIA-DIR-01 · 10 agentes).\n- Idempotencia: 1 orden = 1 task_id único.'
+    },
+    {
+      id: 'art-reel-01',
+      type: 'media',
+      title: 'Reel Lanzamiento CRM · Borrador',
+      meta: 'MEDIA FACTORY · Piso 05 · Compuerta L2',
+      status: 'WAITING',
+      note: 'Requiere aprobación de Reiner antes de publicar.',
+      content: 'Guión 30s + Hook + Subtítulos RAI ORBIT 2.0 listos en Piso 05. Esperando aprobación humana para render final.'
+    }
   ];
+  let selectedArtifactId = 'art-sdd-00';
+  let liveTokenUsage = null;
+  let sseConn = null;
 
   let selectedFloor = 4;
   let selectedAgent = 'CORE-01';
@@ -244,11 +263,27 @@
 
     if (aEl) {
       aEl.innerHTML = meetingArtifacts.map(art => `
-        <div class="detail-pair">
-          <small>${esc(art.meta)}</small>
-          <b>${esc(art.title)}</b>
-          <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px">${esc(art.note)}</div>
-        </div>`).join('');
+        <button type="button" class="artifact-card ${art.id === selectedArtifactId ? 'active' : ''}" data-art="${esc(art.id)}">
+          <div style="display:flex;justify-content:space-between;gap:8px;font:700 10px var(--font-mono);color:var(--ink-muted)">
+            <span>${esc(art.meta)}</span>
+            <span style="color:${art.status === 'APPROVED' ? 'var(--green-400)' : art.status === 'REJECTED' ? 'var(--orange-400)' : 'var(--gold-400)'}">${esc(art.status)}</span>
+          </div>
+          <div style="font:700 13px var(--font-sans);margin-top:4px">${esc(art.title)}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:3px">${esc(art.note)}</div>
+        </button>`).join('');
+    }
+    const prevEl = $('#artifactPreview');
+    if (prevEl) {
+      const activeArt = meetingArtifacts.find(x => x.id === selectedArtifactId) || meetingArtifacts[0];
+      if (activeArt) {
+        prevEl.innerHTML = `
+          <div class="section-mini-title"><span>Vista previa integrada</span><small>${esc(activeArt.type.toUpperCase())}</small></div>
+          <div class="artifact-doc-body">${esc(activeArt.content || activeArt.note)}</div>
+          <div class="gate-actions">
+            <button type="button" class="action-btn primary" data-art-gate="APPROVED">Aprobar ✓</button>
+            <button type="button" class="action-btn" data-art-gate="REJECTED">Rechazar</button>
+          </div>`;
+      }
     }
   }
 
@@ -434,7 +469,17 @@
         <p class="agent-description" style="margin-top:4px">${esc(c.desc)}</p>
       </article>`).join('');
 
-    $('#tokenGrid').innerHTML = TOKEN_BUDGETS.map(t => `
+    const liveCards = liveTokenUsage ? Object.entries(liveTokenUsage).map(([m, u]) => `
+      <article class="dag-card">
+        <div class="floor-top">
+          <span class="floor-num">${esc(m)} (EN VIVO)</span>
+          <span class="floor-agents" style="color:var(--green-400)">${u.calls} LLAMADAS</span>
+        </div>
+        <div class="floor-name" style="margin-top:4px">In: ${u.inputTokens} · Out: ${u.outputTokens} tok</div>
+        <div class="floor-depts">Costo API est.: $${u.estCostUsd} USD</div>
+      </article>`).join('') : '';
+
+    $('#tokenGrid').innerHTML = liveCards + TOKEN_BUDGETS.map(t => `
       <article class="dag-card">
         <div class="floor-top">
           <span class="floor-num">${esc(t.provider)}</span>
@@ -821,12 +866,64 @@
   renderFloors();
   renderInspector();
   renderFeed();
+  // Artifact Viewer & Human Gate
+  $('#meetingArtifacts')?.addEventListener('click', e => {
+    const card = e.target.closest('[data-art]');
+    if (!card) return;
+    selectedArtifactId = card.dataset.art;
+    renderMeeting();
+  });
+
+  $('#artifactPreview')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-art-gate]');
+    if (!btn) return;
+    const art = meetingArtifacts.find(x => x.id === selectedArtifactId);
+    if (!art) return;
+    art.status = btn.dataset.artGate;
+    renderMeeting();
+    toast(`Artefacto "${art.title}" marcado como ${art.status}`);
+  });
+
+  // Live Orchestrator Sync (SSE + Tokens + Health)
+  async function syncOrchestrator() {
+    const base = (settings.orchestratorUrl || '').replace(/\/$/, '');
+    const envPill = $('#envStatusPill');
+    if (!base) {
+      if (sseConn) { sseConn.close(); sseConn = null; }
+      if (envPill) envPill.innerHTML = '<i></i> DEMO · CONTRATOS v1.0';
+      return;
+    }
+    try {
+      const [hRes, tRes] = await Promise.all([fetch(`${base}/api/health`), fetch(`${base}/api/tokens`)]);
+      if (hRes.ok) {
+        const h = await hRes.json();
+        if (envPill) envPill.innerHTML = `<i></i> ORQUESTADOR ${h.geminiConfigured ? 'GEMINI LIVE' : 'LOCAL'}`;
+      }
+      if (tRes.ok) {
+        const t = await tRes.json();
+        liveTokenUsage = t.tokenUsage || null;
+        renderGovernance();
+      }
+      if (!sseConn && window.EventSource) {
+        sseConn = new EventSource(`${base}/api/stream`);
+        sseConn.addEventListener('agent_completed', () => syncOrchestrator());
+      }
+    } catch {
+      if (envPill) envPill.innerHTML = '<i></i> ORQUESTADOR OFFLINE (DEMO)';
+    }
+  }
+
+  $('#operatorSelect')?.addEventListener('change', e => {
+    toast(`Sesión activa: ${e.target.value}`);
+  });
+
   renderDirectory();
   renderFactories();
   renderMissions();
   renderIdeas();
   renderGovernance();
   renderMeeting();
+  syncOrchestrator();
   updateHud();
   $('#metricAgents').innerHTML = `${agents.length} <small>en torre</small>`;
   $('#metricRunning').innerHTML = String(agents.filter(a => a.state === 'RUNNING').length).padStart(2, '0') + ' <small>activos</small>';

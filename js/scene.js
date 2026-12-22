@@ -539,14 +539,13 @@ window.RAI_SCENE = (() => {
     woodTex.wrapS = THREE.RepeatWrapping;
     woodTex.repeat.set(2, 1);
 
-    materials.concrete = new THREE.MeshStandardMaterial({ color: '#453a5c', map: concreteTex, roughness: 0.85, metalness: 0.1 });
-    materials.wood = new THREE.MeshStandardMaterial({ color: '#b88a58', map: woodTex, roughness: 0.62, metalness: 0.04 });
-    materials.dark = mat('#1d1330', 0.55, 0.32);
-    materials.metal = mat('#6f5b92', 0.28, 0.78);
+    materials.concrete = new THREE.MeshLambertMaterial({ color: '#453a5c', map: concreteTex });
+    materials.wood = new THREE.MeshLambertMaterial({ color: '#b88a58', map: woodTex });
+    materials.dark = mat('#1d1330');
+    materials.metal = mat('#6f5b92');
     materials.accent = mat('#DDAA53', 0.25, 0.7, { emissive: '#94681c', emissiveIntensity: 0.32 });
-    materials.glass = new THREE.MeshStandardMaterial({
-      color: '#ab75e5', transparent: true, opacity: 0.13, roughness: 0.07,
-      metalness: 0.3, side: THREE.DoubleSide, depthWrite: false
+    materials.glass = new THREE.MeshLambertMaterial({
+      color: '#ab75e5', transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
     });
 
     // Architectural stepped podium & illuminated forecourt

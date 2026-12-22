@@ -554,11 +554,27 @@ window.RAI_SCENE = (() => {
     box(scene, 32.3, 0.07, 21.3, materials.accent, 0, -0.84, 0, false, false);
     box(scene, 30.2, 0.14, 19.2, mat('#25183c', 0.55, 0.3), 0, -0.19, 0, false);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat('#10091B', 0.94, 0.08));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat('#0c241a', 0.96, 0.02));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.88;
-    ground.receiveShadow = true;
     scene.add(ground);
+
+    // Organic grass meadow clearings around the campus
+    const meadowGeo = new THREE.CircleGeometry(1, 18);
+    const meadowMats = [
+      mat('#133828', 0.96, 0.01),
+      mat('#184530', 0.96, 0.01),
+      mat('#0f2d20', 0.96, 0.01)
+    ];
+    for (let m = 0; m < 16; m++) {
+      const ang = (m / 16) * Math.PI * 2 + 0.2;
+      const dist = 24 + (m % 3) * 10;
+      const patch = new THREE.Mesh(meadowGeo, meadowMats[m % 3]);
+      patch.rotation.x = -Math.PI / 2;
+      patch.position.set(Math.cos(ang) * dist - 5, -0.86, Math.sin(ang) * dist);
+      patch.scale.set(11 + (m % 4) * 3, 9 + (m % 3) * 3, 1);
+      scene.add(patch);
+    }
 
     // Grand entrance walkway + twin reflecting water pools
     box(scene, 7.6, 0.1, 7.2, mat('#253142', 0.85, 0.1), 0, -0.14, 11.4, false);
@@ -676,6 +692,8 @@ window.RAI_SCENE = (() => {
       addTree(scene, rx, rz, 0.58, 21.95);
     }
 
+    buildForest();
+
     for (const x of [-10, -6, 6, 10]) {
       box(scene, 1.7, 0.45, 1.2, mat('#253b37', 0.95), x, -0.05, 9.1);
       addPlant(scene, x, -0.05, 9.1, 0.9);
@@ -734,6 +752,120 @@ window.RAI_SCENE = (() => {
     });
 
     buildDataCenter();
+  }
+
+  function buildForest() {
+    // Deterministic seeded RNG so forest layout is consistent and fast
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const isClearZone = (x, z) => {
+      // Keep HQ footprint, Data Center footprint, and front entrance walkway clear
+      if (x > -34 && x < 17.5 && z > -11.5 && z < 15.5) return true;
+      if (Math.abs(x) < 11.5 && z >= 10 && z < 26) return true;
+      return false;
+    };
+
+    const dummy = new THREE.Object3D();
+
+    // 1. 96 Instanced Pine Trees (4 draw calls total!)
+    const pineCount = 96;
+    const trunkInst = new THREE.InstancedMesh(treeTrunkGeo, trunkMat, pineCount);
+    const tier1Inst = new THREE.InstancedMesh(cypressGeo, leafMats[3], pineCount);
+    const tier2Inst = new THREE.InstancedMesh(cypressGeo, leafMats[0], pineCount);
+    const tier3Inst = new THREE.InstancedMesh(cypressGeo, leafMats[1], pineCount);
+
+    let placed = 0;
+    let guard = 0;
+    while (placed < pineCount && guard < 800) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const radius = 19 + rand() * 52;
+      const x = Math.cos(angle) * radius - 5;
+      const z = Math.sin(angle) * radius;
+      if (isClearZone(x, z)) continue;
+
+      const s = 0.85 + rand() * 1.15;
+      const rotY = rand() * Math.PI * 2;
+
+      dummy.position.set(x, -0.88 + 0.55 * s, z);
+      dummy.rotation.set(0, rotY, 0);
+      dummy.scale.set(s * 0.85, s * 0.7, s * 0.85);
+      dummy.updateMatrix();
+      trunkInst.setMatrixAt(placed, dummy.matrix);
+
+      dummy.position.set(x, -0.88 + 1.65 * s, z);
+      dummy.scale.set(s * 1.15, s * 1.05, s * 1.15);
+      dummy.updateMatrix();
+      tier1Inst.setMatrixAt(placed, dummy.matrix);
+
+      dummy.position.set(x, -0.88 + 2.65 * s, z);
+      dummy.scale.set(s * 0.92, s * 0.95, s * 0.92);
+      dummy.updateMatrix();
+      tier2Inst.setMatrixAt(placed, dummy.matrix);
+
+      dummy.position.set(x, -0.88 + 3.55 * s, z);
+      dummy.scale.set(s * 0.68, s * 0.85, s * 0.68);
+      dummy.updateMatrix();
+      tier3Inst.setMatrixAt(placed, dummy.matrix);
+
+      placed++;
+    }
+    [trunkInst, tier1Inst, tier2Inst, tier3Inst].forEach(inst => {
+      inst.count = placed;
+      inst.instanceMatrix.needsUpdate = true;
+      scene.add(inst);
+    });
+
+    // 2. 110 Instanced Forest Shrubs + 220 Instanced Grass Tufts (2 draw calls total!)
+    const shrubCount = 110;
+    const shrubInst = new THREE.InstancedMesh(treeCrownGeo, leafMats[1], shrubCount);
+    let sPlaced = 0;
+    guard = 0;
+    while (sPlaced < shrubCount && guard < 700) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const radius = 15 + rand() * 52;
+      const x = Math.cos(angle) * radius - 5;
+      const z = Math.sin(angle) * radius;
+      if (isClearZone(x, z)) continue;
+      const s = 0.45 + rand() * 0.65;
+      dummy.position.set(x, -0.88 + 0.32 * s, z);
+      dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+      dummy.scale.set(s * 1.25, s * 0.72, s * 1.15);
+      dummy.updateMatrix();
+      shrubInst.setMatrixAt(sPlaced, dummy.matrix);
+      sPlaced++;
+    }
+    shrubInst.count = sPlaced;
+    shrubInst.instanceMatrix.needsUpdate = true;
+    scene.add(shrubInst);
+
+    const grassGeo = new THREE.ConeGeometry(0.18, 0.72, 4);
+    const grassInst = new THREE.InstancedMesh(grassGeo, leafMats[2], 220);
+    let gPlaced = 0;
+    guard = 0;
+    while (gPlaced < 220 && guard < 900) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const radius = 13 + rand() * 50;
+      const x = Math.cos(angle) * radius - 5;
+      const z = Math.sin(angle) * radius;
+      if (isClearZone(x, z)) continue;
+      const s = 0.7 + rand() * 0.95;
+      dummy.position.set(x, -0.88 + 0.25 * s, z);
+      dummy.rotation.set((rand() - 0.5) * 0.25, rand() * Math.PI * 2, (rand() - 0.5) * 0.25);
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      grassInst.setMatrixAt(gPlaced, dummy.matrix);
+      gPlaced++;
+    }
+    grassInst.count = gPlaced;
+    grassInst.instanceMatrix.needsUpdate = true;
+    scene.add(grassInst);
   }
 
   function buildDataCenter() {

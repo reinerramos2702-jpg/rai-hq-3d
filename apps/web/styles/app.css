@@ -269,6 +269,8 @@ button:focus-visible, input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, transform var(--t-fast) var(--ease-spring);
 }
 
@@ -1189,6 +1191,8 @@ button:focus-visible, input:focus-visible {
   background: rgba(255, 255, 255, 0.025);
   color: var(--ink-secondary);
   font: 700 var(--text-xs) var(--font-mono);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color var(--t-fast) ease, color var(--t-fast) ease, background-color var(--t-fast) ease, transform var(--t-fast) var(--ease-spring);
 }
 
@@ -1523,6 +1527,88 @@ button:focus-visible, input:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 12px;
+}
+
+/* Settings & Command Center Forms */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.settings-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.form-field input,
+.form-field select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-default);
+  background: var(--surface-2);
+  color: var(--ink-primary);
+  font: inherit;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold-500);
+}
+
+.factory-row {
+  padding: 11px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.factory-row b {
+  display: block;
+  font-size: var(--text-base);
+}
+
+.factory-row small {
+  display: block;
+  font: 500 var(--text-xs) var(--font-mono);
+  color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 /* Command Palette & Modal & Toast */

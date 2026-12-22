@@ -1,0 +1,39 @@
+{
+  "building_name": "Edificio Empresarial RAI AGENCY",
+  "protocol_version": "1.0.0",
+  "factories": [
+    {
+      "factory_id": "corp-core",
+      "floor": "1-3",
+      "name": "Estructura Empresarial (Pisos 1–3)",
+      "director_id": "DIR-01",
+      "capabilities": ["orquestacion", "marketing", "desarrollo", "ventas", "soporte", "analitica", "auditoria"],
+      "interface_url": "#view-campus",
+      "local_path": "./",
+      "connection_status": "DEMO_LOCAL",
+      "protocol_version": "1.0.0"
+    },
+    {
+      "factory_id": "rai-web-factory",
+      "floor": 4,
+      "name": "RAI Web Factory",
+      "director_id": "WEB-DIR-01",
+      "capabilities": ["sitios-web-alta-gama", "landing-pages", "componentes-ui", "seo-tecnico", "qa-visual"],
+      "interface_url": "http://127.0.0.1:5182/",
+      "local_path": "../RAI Web Factory",
+      "connection_status": "DISCONNECTED",
+      "protocol_version": "1.0.0"
+    },
+    {
+      "factory_id": "rai-media-factory",
+      "floor": 5,
+      "name": "RAI Media Factory",
+      "director_id": "MEDIA-DIR-01",
+      "capabilities": ["guionizacion", "produccion-audiovisual", "carruseles", "edicion", "programacion-contenido"],
+      "interface_url": "http://127.0.0.1:5183/",
+      "local_path": "../RAI Media Factory",
+      "connection_status": "DISCONNECTED",
+      "protocol_version": "1.0.0"
+    }
+  ]
+}

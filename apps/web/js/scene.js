@@ -7,7 +7,7 @@ window.RAI_SCENE = (() => {
   'use strict';
 
   const { DEPTS, FLOOR_META, agents } = window.RAI_DATA;
-  const floorBase = { 1: 0.35, 2: 4.65, 3: 8.95, 4: 13.25 };
+  const floorBase = { 1: 0.35, 2: 4.65, 3: 8.95, 4: 13.25, 5: 17.55 };
 
   let sceneReady = false;
   let paused = false;
@@ -36,6 +36,7 @@ window.RAI_SCENE = (() => {
   let pmrem = null;
 
   let liftCar = null;
+  let liftTargetY = 10.6;
   let ambientParticles = null;
   let roofCrystal = null;
   let gyroRing1 = null;
@@ -284,7 +285,7 @@ window.RAI_SCENE = (() => {
   function addCommonRoom(parent, code, cx, y, woodMat, darkMat, metalMat, accent) {
     const g = new THREE.Group();
     g.position.set(cx, y, 0);
-    if (code === 'LAB') {
+    if (code === 'LAB' || code === 'WEB_LAB' || code === 'MEDIA_LAB') {
       cyl(g, 1.25, 1.25, 0.14, 24, woodMat, 0, 0.72, -1.1);
       cyl(g, 0.13, 0.18, 0.68, 12, metalMat, 0, 0.34, -1.1);
       for (let i = 0; i < 6; i++) {
@@ -296,7 +297,7 @@ window.RAI_SCENE = (() => {
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.02), new THREE.MeshBasicMaterial({ map: makeScreenTexture('COLLAB', accent) }));
       plane.position.set(0, 2.1, -5.84);
       g.add(plane);
-    } else if (code === 'STUDIO') {
+    } else if (code === 'STUDIO' || code === 'MEDIA_PUB') {
       box(g, 3.6, 0.16, 1.2, woodMat, 0, 0.9, -0.6);
       for (let i = 0; i < 3; i++) {
         const easel = new THREE.Group();
@@ -369,7 +370,16 @@ window.RAI_SCENE = (() => {
       addCommonRoom(floorGroup, code, cx, 0.05, wood, dark, metal, color);
     }
 
-    const sign = makeRoomSign(code, dept ? dept.name : ({ LAB: 'Sala de colaboración', STUDIO: 'Estudio creativo', LOUNGE: 'Lounge central' }[code]), color);
+    const commonLabels = {
+      LAB: 'Sala de colaboración',
+      STUDIO: 'Estudio creativo',
+      LOUNGE: 'Lounge central',
+      WEB_LAB: 'Laboratorio Web UI',
+      WEB_QA: 'QA & Lighthouse',
+      MEDIA_LAB: 'Estudio Guión & IA',
+      MEDIA_PUB: 'Cabina Audiovisual'
+    };
+    const sign = makeRoomSign(code, dept ? dept.name : (commonLabels[code] || code), color);
     sign.position.x = cx;
     floorGroup.add(sign);
 
@@ -520,10 +530,10 @@ window.RAI_SCENE = (() => {
     for (const x of [-4.3, 4.3]) box(scene, 0.24, 3.6, 0.26, materials.metal, x, 1.45, 7.35);
     box(scene, 9.0, 0.22, 0.32, materials.metal, 0, 3.16, 7.35);
 
-    [1, 2, 3, 4].forEach(buildFloor);
+    [1, 2, 3, 4, 5].forEach(buildFloor);
 
-    // Rooftop terrace, skylight dome, pergola & animated RAI Gyro-Core
-    const roofY = 17.0;
+    // Rooftop terrace (above Floor 5), skylight dome, pergola & animated RAI Gyro-Core
+    const roofY = 21.3;
     box(scene, 25.8, 0.36, 15.6, materials.concrete, 0, roofY, 0);
     box(scene, 25.9, 0.1, 15.7, materials.dark, 0, roofY + 0.2, 0, false);
     box(scene, 14, 0.06, 7.2, materials.wood, 0, roofY + 0.26, 0, false);
@@ -535,54 +545,56 @@ window.RAI_SCENE = (() => {
       new THREE.OctahedronGeometry(1.05, 0),
       new THREE.MeshStandardMaterial({ color: '#e6c26e', metalness: 0.9, roughness: 0.14, emissive: '#8c6622', emissiveIntensity: 0.45 })
     );
-    roofCrystal.position.set(0, 18.85, 0);
-    roofCrystal.castShadow = true;
+    roofCrystal.position.set(0, 23.15, 0);
+    roofCrystal.castShadow = false;
     scene.add(roofCrystal);
 
     gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.038, 10, 64), materials.accent);
-    gyroRing1.position.set(0, 18.85, 0);
+    gyroRing1.position.set(0, 23.15, 0);
     gyroRing1.rotation.x = Math.PI / 3;
     scene.add(gyroRing1);
 
     gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.028, 10, 64), materials.metal);
-    gyroRing2.position.set(0, 18.85, 0);
+    gyroRing2.position.set(0, 23.15, 0);
     gyroRing2.rotation.y = Math.PI / 4;
     scene.add(gyroRing2);
 
     const logoTex = canvasTexture((g, w, h) => {
-      g.fillStyle = 'rgba(10,16,26,.98)';
+      g.fillStyle = 'rgba(16, 9, 27, 0.98)';
       g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#d8b45c';
+      g.strokeStyle = '#DDAA53';
       g.lineWidth = 4;
       g.beginPath(); g.moveTo(30, 34); g.lineTo(48, 12); g.lineTo(66, 34); g.lineTo(48, 57); g.closePath(); g.stroke();
-      g.fillStyle = '#f0d99e';
-      g.font = '700 28px Manrope, sans-serif';
-      g.fillText('RAI AGENCY', 86, 36);
-      g.fillStyle = '#8e9db0';
-      g.font = '12px monospace';
-      g.fillText('AUTONOMOUS OPERATIONS CAMPUS', 88, 58);
+      g.fillStyle = '#FFFDF8';
+      g.font = '700 24px Manrope, sans-serif';
+      g.fillText('RAI AGENCY', 86, 35);
+      g.fillStyle = '#DDAA53';
+      g.font = '700 12px monospace';
+      g.fillText('EDIFICIO EMPRESARIAL DE AGENTES', 88, 58);
     }, 512, 90);
     const brandPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.2, 1.08),
+      new THREE.PlaneGeometry(6.6, 1.12),
       new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, side: THREE.DoubleSide })
     );
     brandPlane.position.set(0, 2.15, 7.49);
     scene.add(brandPlane);
 
     const liftX = 13.45;
-    for (const x of [12.65, 14.25]) box(scene, 0.14, 17.2, 0.14, materials.metal, x, 8.4, 0.1);
-    for (const z of [-1.05, 1.25]) box(scene, 1.72, 17.2, 0.13, materials.metal, liftX, 8.4, z);
-    const liftGlass = new THREE.Mesh(new THREE.BoxGeometry(1.55, 16.75, 0.04), materials.glass);
-    liftGlass.position.set(liftX, 8.4, 1.18);
+    for (const x of [12.65, 14.25]) box(scene, 0.14, 21.6, 0.14, materials.metal, x, 10.6, 0.1);
+    for (const z of [-1.05, 1.25]) box(scene, 1.72, 21.6, 0.13, materials.metal, liftX, 10.6, z);
+    const liftGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+    liftGlass.scale.set(1.55, 21.1, 0.04);
+    liftGlass.position.set(liftX, 10.6, 1.18);
     scene.add(liftGlass);
 
     liftCar = new THREE.Group();
-    box(liftCar, 1.28, 2.25, 1.15, mat('#28384b', 0.34, 0.48), 0, 0, 0);
-    const liftFace = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.85), new THREE.MeshBasicMaterial({ color: '#9ac9dc', transparent: true, opacity: 0.13, side: THREE.DoubleSide }));
+    box(liftCar, 1.28, 2.25, 1.15, mat('#20132E', 0.34, 0.55), 0, 0, 0);
+    const liftFace = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.85), new THREE.MeshBasicMaterial({ color: '#AB75E5', transparent: true, opacity: 0.18, side: THREE.DoubleSide }));
     liftFace.position.set(0, 0.02, 0.59);
     liftCar.add(liftFace);
-    box(liftCar, 1.12, 0.035, 0.05, materials.accent, 0, 0.72, 0.61, false, false);
-    liftCar.position.set(liftX, 0.6, 0);
+    box(liftCar, 1.12, 0.045, 0.05, materials.accent, 0, 0.72, 0.61, false, false);
+    liftCar.position.set(liftX, floorBase[selectedFloor] + 1.2, 0);
+    liftTargetY = floorBase[selectedFloor] + 1.2;
     scene.add(liftCar);
 
     for (const [x, z, s] of [[-17, -8, 1.2], [-17, 7, 0.9], [17, -9, 1.1], [18, 7, 0.85], [-12, 13, 0.72], [12, 13, 0.72]]) {
@@ -603,25 +615,27 @@ window.RAI_SCENE = (() => {
       box(scene, 0.6, 0.07, 2.25, materials.wood, bx, 0.25, 11.4);
     }
 
-    // Rooftop glass balustrades & vertical golden beacon beam
-    const roofBalY = 17.68;
+    // Rooftop glass balustrades & vertical golden beacon beam (above Floor 5)
+    const roofBalY = 21.98;
     for (const z of [7.65, -7.65]) {
-      const rGlass = new THREE.Mesh(new THREE.BoxGeometry(25.4, 0.95, 0.045), materials.glass);
+      const rGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+      rGlass.scale.set(25.4, 0.95, 0.045);
       rGlass.position.set(0, roofBalY, z);
       scene.add(rGlass);
       box(scene, 25.5, 0.045, 0.07, materials.metal, 0, roofBalY + 0.48, z, false);
     }
     for (const x of [-12.7, 12.7]) {
-      const sGlass = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.95, 15.3), materials.glass);
+      const sGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+      sGlass.scale.set(0.045, 0.95, 15.3);
       sGlass.position.set(x, roofBalY, 0);
       scene.add(sGlass);
       box(scene, 0.07, 0.045, 15.4, materials.metal, x, roofBalY + 0.48, 0, false);
     }
     const beacon = new THREE.Mesh(
       new THREE.CylinderGeometry(0.04, 0.35, 16, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: '#e8c97a', transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: '#DDAA53', transparent: true, opacity: 0.085, side: THREE.DoubleSide, depthWrite: false })
     );
-    beacon.position.set(0, 26.5, 0);
+    beacon.position.set(0, 30.8, 0);
     scene.add(beacon);
 
     // Column uplight accents on front facade
@@ -768,31 +782,33 @@ window.RAI_SCENE = (() => {
     dcSign.position.set(0, 11.2, 6.72);
     dc.add(dcSign);
 
-    // Elevated Glass & Steel Skybridge connecting HQ Piso 03 to Data Center
-    const bridgeY = 9.05;
-    const bridgeX = -15.6; // spans from -12.1 (HQ west wall) to -18.8 (DC east wall)
-    box(scene, 7.0, 0.24, 2.8, chassisMat, bridgeX, bridgeY, -0.5, false);
-    box(scene, 7.0, 0.16, 2.8, chassisMat, bridgeX, bridgeY + 2.75, -0.5, false);
-    box(scene, 7.0, 0.05, 0.08, violetLed, bridgeX, bridgeY - 0.1, 0.92, false, false);
-    box(scene, 7.0, 0.05, 0.08, cobaltLed, bridgeX, bridgeY - 0.1, -1.92, false, false);
-    for (const bz of [-1.85, 0.85]) {
-      const bGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
-      bGlass.scale.set(6.8, 2.55, 0.05);
-      bGlass.position.set(bridgeX, bridgeY + 1.38, bz);
-      scene.add(bGlass);
+    // Side Cryo-Cooling & UPS Battery Tower on West flank of Data Center
+    box(dc, 2.4, 9.2, 6.4, ribMat, -7.1, 4.6, 0, false);
+    for (let cy = 1.6; cy <= 7.6; cy += 2.0) {
+      box(dc, 2.55, 0.08, 6.55, cobaltLed, -7.1, cy, 0, false, false);
     }
 
-    // Animated Fiber-Optic Data Packets streaming across the Skybridge
-    for (let i = 0; i < 6; i++) {
-      const color = i % 2 === 0 ? '#AB75E5' : '#335AD4';
-      const pkt = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 8, 6),
-        new THREE.MeshBasicMaterial({ color })
-      );
-      pkt.position.set(bridgeX, bridgeY + 0.35, i % 2 === 0 ? -0.1 : -0.9);
-      scene.add(pkt);
-      dcPackets.push({ mesh: pkt, phase: i * 0.17, dir: i % 2 === 0 ? 1 : -1, y: bridgeY + 0.35, z: i % 2 === 0 ? -0.1 : -0.9 });
-    }
+    // Elevated Glass & Steel Skybridges connecting HQ Piso 03 & Piso 04 to Data Center
+    [9.05, 13.35].forEach((bridgeY, bIdx) => {
+      const bridgeX = -15.6;
+      box(scene, 7.0, 0.24, 2.8, chassisMat, bridgeX, bridgeY, -0.5, false);
+      box(scene, 7.0, 0.16, 2.8, chassisMat, bridgeX, bridgeY + 2.75, -0.5, false);
+      box(scene, 7.0, 0.05, 0.08, bIdx === 0 ? violetLed : goldLed, bridgeX, bridgeY - 0.1, 0.92, false, false);
+      box(scene, 7.0, 0.05, 0.08, cobaltLed, bridgeX, bridgeY - 0.1, -1.92, false, false);
+      for (const bz of [-1.85, 0.85]) {
+        const bGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+        bGlass.scale.set(6.8, 2.55, 0.05);
+        bGlass.position.set(bridgeX, bridgeY + 1.38, bz);
+        scene.add(bGlass);
+      }
+      for (let i = 0; i < 4; i++) {
+        const color = i % 2 === 0 ? '#AB75E5' : '#335AD4';
+        const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color }));
+        pkt.position.set(bridgeX, bridgeY + 0.35, i % 2 === 0 ? -0.1 : -0.9);
+        scene.add(pkt);
+        dcPackets.push({ mesh: pkt, phase: i * 0.25 + bIdx * 0.13, dir: i % 2 === 0 ? 1 : -1, y: bridgeY + 0.35, z: i % 2 === 0 ? -0.1 : -0.9 });
+      }
+    });
   }
 
   function makeLabelSprite(agent) {
@@ -1074,8 +1090,9 @@ window.RAI_SCENE = (() => {
 
   function focusFloor(f) {
     if (!controls || !camera) return;
+    liftTargetY = (floorBase[f] || 0.35) + 1.2;
     const y = floorBase[f] + 1.7;
-    flyTo(new THREE.Vector3(22, y + 5.3, 28), new THREE.Vector3(0, y, 0));
+    flyTo(new THREE.Vector3(24, y + 5.5, 30), new THREE.Vector3(0, y, 0));
   }
 
   function focusAgent(id) {
@@ -1169,10 +1186,12 @@ window.RAI_SCENE = (() => {
         }
         o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
       }
-      if (liftCar) liftCar.position.y = 0.6 + (Math.sin(t * 0.24) + 1) * 7.2;
+      if (liftCar) {
+        liftCar.position.y += (liftTargetY - liftCar.position.y) * Math.min(1, 5.5 * dt);
+      }
       if (roofCrystal) {
         roofCrystal.rotation.y = t * 0.45;
-        roofCrystal.position.y = 18.85 + Math.sin(t * 1.6) * 0.14;
+        roofCrystal.position.y = 23.15 + Math.sin(t * 1.6) * 0.14;
       }
       if (gyroRing1) { gyroRing1.rotation.z = t * 0.35; gyroRing1.rotation.y = t * 0.22; }
       if (gyroRing2) { gyroRing2.rotation.x = -t * 0.28; gyroRing2.rotation.z = t * 0.18; }
@@ -1286,7 +1305,7 @@ window.RAI_SCENE = (() => {
       buildCommunication();
       sceneReady = true;
 
-      callbacks.onStatus('Campus 3D activo · 36 avatares y cámara amortiguada');
+      callbacks.onStatus(`Torre 5 pisos activa · ${agents.length} unidades y Data Center`);
       callbacks.onMovingCount(agents.filter(a => a.moving).length);
       updateSelection();
       renderer.shadowMap.needsUpdate = true;
@@ -1329,6 +1348,7 @@ window.RAI_SCENE = (() => {
     setSelection(agentId, floor) {
       selectedAgent = agentId;
       selectedFloor = floor;
+      liftTargetY = (floorBase[floor] || 0.35) + 1.2;
       if (sceneReady) updateSelection();
     },
     setIsolate(value, floor) {
@@ -1389,6 +1409,11 @@ window.RAI_SCENE = (() => {
         hemiLight.intensity = isDusk ? 1.2 : 1.05;
       }
       return atmosphereMode;
+    },
+    setQualityMode(mode) {
+      if (!renderer) return;
+      renderer.setPixelRatio(mode === 'high' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
+      resize();
     },
     isReady: () => sceneReady
   };

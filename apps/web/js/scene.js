@@ -73,8 +73,6 @@ window.RAI_SCENE = (() => {
   let simTick = 0;
   let lastRenderMs = 0;
   let lastSimMs = 0;
-  let lodGroup = null;
-  let lodActive = false;
   const matCache = new Map();
   const avatarRingGeo = new THREE.TorusGeometry(0.43, 0.024, 6, 28);
   const avatarSelGeo = new THREE.TorusGeometry(0.55, 0.02, 5, 32);
@@ -1546,51 +1544,6 @@ window.RAI_SCENE = (() => {
     }, 64, 256);
   }
 
-  function buildAgentLOD() {
-    const seated = agents.filter(a => agent3D[a.id] && !agent3D[a.id].walk);
-    if (!seated.length) return;
-    lodGroup = new THREE.Group();
-    lodGroup.visible = false;
-    const headGeo = new THREE.SphereGeometry(0.14, 8, 6);
-    const torsoGeo = new THREE.BoxGeometry(0.36, 0.52, 0.24);
-    const legsGeo = new THREE.BoxGeometry(0.32, 0.44, 0.42);
-    const headInst = new THREE.InstancedMesh(headGeo, mat('#f1c7a6'), seated.length);
-    const torsoInst = new THREE.InstancedMesh(torsoGeo, mat('#ffffff'), seated.length);
-    const legsInst = new THREE.InstancedMesh(legsGeo, mat('#1f2937'), seated.length);
-    const dummy = new THREE.Object3D();
-    const c = new THREE.Color();
-    seated.forEach((a, i) => {
-      const o = agent3D[a.id];
-      const wx = o.group.position.x;
-      const wy = o.baseY + 0.05;
-      const wz = o.group.position.z;
-      dummy.rotation.set(0, Math.PI, 0);
-      dummy.scale.set(1, 1, 1);
-
-      dummy.position.set(wx, wy + 1.22, wz - 0.02);
-      dummy.updateMatrix();
-      headInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(wx, wy + 0.78, wz - 0.04);
-      dummy.updateMatrix();
-      torsoInst.setMatrixAt(i, dummy.matrix);
-      c.set(DEPTS[a.dept]?.color || '#ab75e5');
-      torsoInst.setColorAt(i, c);
-
-      dummy.position.set(wx, wy + 0.34, wz - 0.18);
-      dummy.updateMatrix();
-      legsInst.setMatrixAt(i, dummy.matrix);
-    });
-    [headInst, torsoInst, legsInst].forEach(inst => {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.matrixAutoUpdate = false;
-      inst.updateMatrix();
-      lodGroup.add(inst);
-    });
-    scene.add(lodGroup);
-  }
-
   function buildEnvironment() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color('#10091B');
@@ -1728,19 +1681,6 @@ window.RAI_SCENE = (() => {
 
     const now = performance.now();
     const orbitActive = isOrbiting || camGoal.active || (now - lastOrbitAt < 320);
-
-    if (lodGroup && camera && controls) {
-      const camDist = camera.position.distanceTo(controls.target);
-      const useLod = !isolateFloor && (camDist > 26 || (orbitActive && camDist > 19));
-      if (useLod !== lodActive) {
-        lodActive = useLod;
-        lodGroup.visible = useLod;
-        for (const a of agents) {
-          const o = agent3D[a.id];
-          if (o && !o.walk && o.model) o.model.visible = !useLod;
-        }
-      }
-    }
 
     const simT0 = performance.now();
     if (!paused && !orbitActive) {
@@ -1893,7 +1833,6 @@ window.RAI_SCENE = (() => {
 
       const models = await loadModels();
       for (const a of agents) addAvatar(a, models[a.model]);
-      buildAgentLOD();
       buildCommunication();
       sceneReady = true;
 

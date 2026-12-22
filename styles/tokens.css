@@ -1,43 +1,46 @@
 /* ==========================================================================
-   RAI HQ V20 · Design System Tokens ("Executive Obsidian")
-   Optical math, concentric radii, semantic elevation, GPU-first motion.
+   RAI HQ V20 · RAI ORBIT 2.0 Design System Tokens
+   Official Palette: Night #10091B · Violet #6A2BB7 · Ultraviolet #AB75E5
+   Gold #DDAA53 · Cobalt #335AD4 · Cream #F7F0E6 · Paper #FFFDF8
    ========================================================================== */
 
 :root {
-  /* Surface Elevation Hierarchy (0 = Void, 1 = Base, 2 = Elevated, 3 = Floating) */
-  --surface-0: #06080e;
-  --surface-1: #0b101b;
-  --surface-2: #111928;
-  --surface-3: #182336;
-  --surface-glass: rgba(12, 18, 30, 0.78);
-  --surface-glass-heavy: rgba(9, 14, 24, 0.92);
+  /* Surface Elevation Hierarchy (RAI ORBIT 2.0 Night & Navy) */
+  --surface-0: #10091B;
+  --surface-1: #171025;
+  --surface-2: #20132E;
+  --surface-3: #2B1A3E;
+  --surface-glass: rgba(23, 16, 37, 0.84);
+  --surface-glass-heavy: rgba(16, 9, 27, 0.94);
 
   /* Specular & Structural Borders */
-  --border-subtle: rgba(214, 226, 245, 0.08);
-  --border-default: rgba(214, 226, 245, 0.13);
-  --border-strong: rgba(214, 226, 245, 0.22);
-  --border-specular: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(171, 117, 229, 0.16);
+  --border-default: rgba(171, 117, 229, 0.26);
+  --border-strong: rgba(221, 170, 83, 0.42);
+  --border-specular: rgba(247, 240, 230, 0.16);
 
   /* Typography Ink */
-  --ink-primary: #f4f7fb;
-  --ink-secondary: #a4b2c6;
-  --ink-muted: #6f8099;
-  --ink-inverse: #14110b;
+  --ink-primary: #FFFDF8;
+  --ink-secondary: #DED2EC;
+  --ink-muted: #9D8CB5;
+  --ink-inverse: #10091B;
 
-  /* Brand & Semantic Accents */
-  --gold-400: #e8c97a;
-  --gold-500: #d6b159;
-  --gold-soft: rgba(214, 177, 89, 0.13);
-  --gold-border: rgba(214, 177, 89, 0.34);
+  /* Brand & Semantic Accents (Strong Saturated Palette) */
+  --gold-400: #F2C977;
+  --gold-500: #DDAA53;
+  --gold-soft: rgba(221, 170, 83, 0.16);
+  --gold-border: rgba(221, 170, 83, 0.45);
 
-  --purple-400: #a992e8;
-  --cyan-400: #63cdd0;
-  --green-400: #5fd19f;
-  --blue-400: #7cb9f0;
-  --orange-400: #eeaa6b;
-  --red-400: #ee7b86;
+  --purple-500: #6A2BB7;
+  --purple-400: #AB75E5;
+  --cobalt-500: #335AD4;
+  --cyan-400: #5FD4E8;
+  --green-400: #5CE0A8;
+  --blue-400: #6C98FF;
+  --orange-400: #F2AC63;
+  --red-400: #F07185;
 
-  /* Concentric Radii (outer - padding = inner) */
+  /* Concentric Radii */
   --r-xl: 20px;
   --r-lg: 16px;
   --r-md: 12px;
@@ -46,14 +49,14 @@
 
   /* Multi-layered Studio Shadows */
   --shadow-card:
-    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
-    0 14px 36px -10px rgba(0, 0, 0, 0.45);
+    0 1px 0 0 rgba(255, 253, 248, 0.06) inset,
+    0 16px 40px -10px rgba(7, 3, 14, 0.6);
   --shadow-float:
-    0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
-    0 24px 64px -12px rgba(0, 0, 0, 0.65);
+    0 1px 0 0 rgba(255, 253, 248, 0.1) inset,
+    0 24px 64px -12px rgba(7, 3, 14, 0.78);
   --shadow-gold:
-    0 1px 0 0 rgba(255, 240, 200, 0.35) inset,
-    0 10px 26px -6px rgba(214, 177, 89, 0.28);
+    0 1px 0 0 rgba(255, 243, 210, 0.4) inset,
+    0 10px 28px -6px rgba(221, 170, 83, 0.36);
 
   /* Typography Families & Scale */
   --font-display: 'Manrope', system-ui, -apple-system, sans-serif;

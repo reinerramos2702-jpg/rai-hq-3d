@@ -38,6 +38,9 @@ window.RAI_SCENE = (() => {
   let sunLight = null;
   let hemiLight = null;
   let atmosphereMode = 'night';
+  const dcFans = [];
+  const dcBlinkers = [];
+  const dcPackets = [];
   const floorGroups = {};
   const agent3D = {};
   const pickMeshes = [];
@@ -495,22 +498,22 @@ window.RAI_SCENE = (() => {
     woodTex.wrapS = THREE.RepeatWrapping;
     woodTex.repeat.set(2, 1);
 
-    materials.concrete = new THREE.MeshStandardMaterial({ color: '#aeb4b9', map: concreteTex, roughness: 0.92, metalness: 0.03 });
-    materials.wood = new THREE.MeshStandardMaterial({ color: '#a9825d', map: woodTex, roughness: 0.65, metalness: 0.02 });
-    materials.dark = mat('#202d3e', 0.62, 0.22);
-    materials.metal = mat('#77899c', 0.32, 0.72);
-    materials.accent = mat('#d8b45c', 0.28, 0.62, { emissive: '#7a571e', emissiveIntensity: 0.18 });
+    materials.concrete = new THREE.MeshStandardMaterial({ color: '#453a5c', map: concreteTex, roughness: 0.85, metalness: 0.1 });
+    materials.wood = new THREE.MeshStandardMaterial({ color: '#b88a58', map: woodTex, roughness: 0.62, metalness: 0.04 });
+    materials.dark = mat('#1d1330', 0.55, 0.32);
+    materials.metal = mat('#6f5b92', 0.28, 0.78);
+    materials.accent = mat('#DDAA53', 0.25, 0.7, { emissive: '#94681c', emissiveIntensity: 0.32 });
     materials.glass = new THREE.MeshStandardMaterial({
-      color: '#a9cce4', transparent: true, opacity: 0.11, roughness: 0.08,
-      metalness: 0.25, side: THREE.DoubleSide, depthWrite: false
+      color: '#ab75e5', transparent: true, opacity: 0.13, roughness: 0.07,
+      metalness: 0.3, side: THREE.DoubleSide, depthWrite: false
     });
 
     // Architectural stepped podium & illuminated forecourt
-    box(scene, 32, 0.62, 21, mat('#131b28', 0.65, 0.35), 0, -0.53, 0);
+    box(scene, 32, 0.62, 21, mat('#171025', 0.62, 0.38), 0, -0.53, 0);
     box(scene, 32.3, 0.07, 21.3, materials.accent, 0, -0.84, 0, false, false);
-    box(scene, 30.2, 0.14, 19.2, mat('#233042', 0.58, 0.28), 0, -0.19, 0, false);
+    box(scene, 30.2, 0.14, 19.2, mat('#25183c', 0.55, 0.3), 0, -0.19, 0, false);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), mat('#080d16', 0.96, 0.04));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat('#10091B', 0.94, 0.08));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.88;
     ground.receiveShadow = true;
@@ -519,15 +522,15 @@ window.RAI_SCENE = (() => {
     // Grand entrance walkway + twin reflecting water pools
     box(scene, 7.6, 0.1, 7.2, mat('#253142', 0.85, 0.1), 0, -0.14, 11.4, false);
     const poolWater = new THREE.MeshStandardMaterial({
-      color: '#0e2438', roughness: 0.06, metalness: 0.35
+      color: '#1b1140', roughness: 0.05, metalness: 0.42
     });
     for (const px of [-7.8, 7.8]) {
-      box(scene, 6.2, 0.14, 5.8, mat('#1b2636', 0.7), px, -0.22, 11.4, false);
+      box(scene, 6.2, 0.14, 5.8, mat('#20132E', 0.7), px, -0.22, 11.4, false);
       const water = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 5.4), poolWater);
       water.rotation.x = -Math.PI / 2;
       water.position.set(px, -0.14, 11.4);
       scene.add(water);
-      box(scene, 5.6, 0.02, 0.04, mat('#69c8ca', 0.2, 0.1, { emissive: '#69c8ca', emissiveIntensity: 0.7 }), px, -0.13, 8.9, false, false);
+      box(scene, 5.6, 0.02, 0.04, mat('#AB75E5', 0.2, 0.1, { emissive: '#AB75E5', emissiveIntensity: 0.95 }), px, -0.13, 8.9, false, false);
     }
     // Entrance steps with warm LED risers
     for (let s = 0; s < 3; s++) {
@@ -647,19 +650,165 @@ window.RAI_SCENE = (() => {
       box(scene, 0.42, 0.05, 0.42, mat('#f4d28b', 0.2, 0.1, { emissive: '#e6b85c', emissiveIntensity: 0.9 }), x, -0.1, 7.15, false, false);
     }
 
-    // Distant urban skyline silhouette for depth and architectural scale
-    const towerMat = mat('#0d1422', 0.85, 0.15);
+    // Distant urban skyline silhouette (RAI ORBIT 2.0 palette)
+    const towerMat = mat('#171025', 0.82, 0.2);
     const towers = [
-      [-42, -36, 9, 28, 9], [-28, -42, 11, 36, 10], [-10, -48, 13, 24, 10],
+      [-48, -38, 9, 28, 9], [-30, -44, 11, 36, 10], [-10, -48, 13, 24, 10],
       [14, -46, 10, 42, 11], [34, -38, 12, 30, 10], [48, -22, 9, 22, 9],
-      [-48, -14, 10, 20, 10], [-46, 14, 8, 18, 9], [46, 12, 10, 25, 10],
-      [38, 32, 9, 16, 8], [-38, 34, 10, 19, 9]
+      [-52, -10, 10, 20, 10], [-50, 16, 8, 18, 9], [46, 12, 10, 25, 10],
+      [38, 32, 9, 16, 8], [-44, 34, 10, 19, 9]
     ];
     towers.forEach(([tx, tz, tw, th, td], idx) => {
       box(scene, tw, th, td, towerMat, tx, th / 2 - 0.88, tz, false, false);
-      const bandColor = idx % 2 === 0 ? '#5f7b9c' : '#9c834d';
-      box(scene, tw + 0.1, 0.18, td + 0.1, mat(bandColor, 0.4, 0.2, { emissive: bandColor, emissiveIntensity: 0.35 }), tx, th - 1.6, tz, false, false);
+      const bandColor = idx % 3 === 0 ? '#6A2BB7' : idx % 3 === 1 ? '#335AD4' : '#DDAA53';
+      box(scene, tw + 0.12, 0.22, td + 0.12, mat(bandColor, 0.35, 0.2, { emissive: bandColor, emissiveIntensity: 0.55 }), tx, th - 1.6, tz, false, false);
     });
+
+    buildDataCenter();
+  }
+
+  function buildDataCenter() {
+    const dcX = -24.5;
+    const dcZ = -0.5;
+    const dc = new THREE.Group();
+    dc.position.set(dcX, 0, dcZ);
+    scene.add(dc);
+
+    const chassisMat = mat('#171025', 0.5, 0.55);
+    const ribMat = mat('#2B1A3E', 0.4, 0.65);
+    const violetLed = mat('#AB75E5', 0.2, 0.2, { emissive: '#6A2BB7', emissiveIntensity: 1.25 });
+    const cobaltLed = mat('#335AD4', 0.2, 0.2, { emissive: '#335AD4', emissiveIntensity: 1.2 });
+    const goldLed = mat('#DDAA53', 0.2, 0.2, { emissive: '#DDAA53', emissiveIntensity: 1.1 });
+
+    // Armored plinth & perimeter LED trim
+    box(dc, 13.6, 0.68, 15.6, chassisMat, 0, -0.5, 0, false);
+    box(dc, 13.8, 0.07, 15.8, violetLed, 0, -0.82, 0, false, false);
+    box(dc, 12.6, 0.14, 14.4, ribMat, 0, -0.1, 0, false);
+
+    // Main Data Center 2-tier monolithic shell (open front observation bay)
+    box(dc, 11.8, 0.35, 13.4, chassisMat, 0, 0.15, 0, false);
+    box(dc, 11.8, 11.8, 0.4, chassisMat, 0, 6.0, -6.5, true); // rear wall
+    box(dc, 0.42, 11.8, 13.4, chassisMat, -5.7, 6.0, 0, true); // west wall
+    box(dc, 0.42, 11.8, 13.4, chassisMat, 5.7, 6.0, 0, true);  // east wall
+    box(dc, 12.2, 0.45, 13.8, chassisMat, 0, 12.0, 0, true);  // roof slab
+    box(dc, 12.4, 0.08, 14.0, goldLed, 0, 12.26, 0, false, false);
+
+    // Vertical armored cooling fins + vertical fiber-optic conduits
+    for (let z = -5.4; z <= 5.4; z += 1.8) {
+      box(dc, 0.24, 11.4, 0.22, ribMat, -5.98, 6.0, z, false);
+      box(dc, 0.08, 10.6, 0.08, cobaltLed, -6.08, 6.0, z, false, false);
+    }
+    for (let x = -4.2; x <= 4.2; x += 2.8) {
+      box(dc, 0.22, 11.4, 0.24, ribMat, x, 6.0, -6.78, false);
+      box(dc, 0.08, 10.6, 0.08, violetLed, x, 6.0, -6.88, false, false);
+    }
+
+    // Front glass observation curtain wall (so server racks are visible!)
+    const frontGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+    frontGlass.scale.set(11.0, 11.2, 0.06);
+    frontGlass.position.set(0, 5.9, 6.55);
+    dc.add(frontGlass);
+    for (const mx of [-5.5, -1.85, 1.85, 5.5]) {
+      box(dc, 0.14, 11.5, 0.16, ribMat, mx, 6.0, 6.55, false);
+    }
+    box(dc, 11.4, 0.16, 0.22, ribMat, 0, 6.0, 6.55, false);
+
+    // Mid-level perforated mezzanine inside Data Center
+    box(dc, 11.0, 0.22, 12.6, mat('#20132E', 0.6, 0.4), 0, 5.85, 0, false);
+
+    // 12 High-Density Server Racks (6 on ground floor, 6 on upper mezzanine)
+    const rackMat = mat('#0d0816', 0.45, 0.65);
+    [0.35, 6.0].forEach((baseY, tier) => {
+      for (const rx of [-3.4, 0, 3.4]) {
+        for (const rz of [-2.8, 1.8]) {
+          box(dc, 1.45, 4.3, 2.2, rackMat, rx, baseY + 2.15, rz, false);
+          box(dc, 1.5, 0.06, 2.26, tier === 0 ? cobaltLed : violetLed, rx, baseY + 4.32, rz, false, false);
+          // Front pulsing telemetry LED bars on each rack
+          for (let b = 0; b < 4; b++) {
+            const ledM = new THREE.MeshBasicMaterial({ color: b === 0 ? '#DDAA53' : (tier === 0 ? '#335AD4' : '#AB75E5') });
+            const bar = new THREE.Mesh(unitBoxGeo, ledM);
+            bar.scale.set(1.1, 0.08, 0.05);
+            bar.position.set(rx, baseY + 1.0 + b * 0.85, rz + 1.12);
+            dc.add(bar);
+            dcBlinkers.push({ mat: ledM, phase: (rx + rz + b) * 0.7 + tier });
+          }
+        }
+      }
+      // Central liquid-cooling manifold spine
+      cyl(dc, 0.22, 0.22, 10.6, 12, materials.metal, 0, baseY + 2.4, -5.2, false);
+    });
+
+    // Rooftop Chiller & HVAC Cooling Units with spinning fans
+    for (const cx of [-3.2, 3.2]) {
+      box(dc, 3.4, 1.35, 4.8, ribMat, cx, 12.9, -1.2, false);
+      box(dc, 3.5, 0.08, 4.9, cobaltLed, cx, 13.58, -1.2, false, false);
+      for (const fz of [-2.4, 0.0]) {
+        cyl(dc, 0.85, 0.9, 0.2, 16, chassisMat, cx, 13.68, fz, false);
+        const fan = new THREE.Group();
+        fan.position.set(cx, 13.78, fz);
+        box(fan, 1.4, 0.04, 0.16, materials.accent, 0, 0, 0, false, false);
+        box(fan, 0.16, 0.04, 1.4, materials.accent, 0, 0, 0, false, false);
+        dc.add(fan);
+        dcFans.push(fan);
+      }
+    }
+
+    // Rooftop satellite / microwave uplink dish & glowing RAI Core Node
+    cyl(dc, 0.12, 0.2, 2.2, 10, materials.metal, 0, 13.3, 3.6, false);
+    const dish = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 0.2, 0.45, 20),
+      materials.metal
+    );
+    dish.position.set(0, 14.4, 3.6);
+    dish.rotation.x = Math.PI / 3;
+    dc.add(dish);
+    sphere(dc, 0.22, goldLed, 0, 14.8, 3.9);
+
+    // Data Center Signage Plaque
+    const dcSignTex = canvasTexture((g, w, h) => {
+      g.fillStyle = 'rgba(16, 9, 27, 0.96)';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#AB75E5';
+      g.fillRect(0, 0, 10, h);
+      g.fillStyle = '#FFFDF8';
+      g.font = '700 30px Manrope, sans-serif';
+      g.fillText('RAI DATA CENTER', 28, 46);
+      g.fillStyle = '#DDAA53';
+      g.font = '700 15px monospace';
+      g.fillText('CLUSTER IA · NODOS Y MEMORIA', 28, 76);
+    }, 512, 96);
+    const dcSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 1.05),
+      new THREE.MeshBasicMaterial({ map: dcSignTex, transparent: true, side: THREE.DoubleSide })
+    );
+    dcSign.position.set(0, 11.2, 6.72);
+    dc.add(dcSign);
+
+    // Elevated Glass & Steel Skybridge connecting HQ Piso 03 to Data Center
+    const bridgeY = 9.05;
+    const bridgeX = -15.6; // spans from -12.1 (HQ west wall) to -18.8 (DC east wall)
+    box(scene, 7.0, 0.24, 2.8, chassisMat, bridgeX, bridgeY, -0.5, false);
+    box(scene, 7.0, 0.16, 2.8, chassisMat, bridgeX, bridgeY + 2.75, -0.5, false);
+    box(scene, 7.0, 0.05, 0.08, violetLed, bridgeX, bridgeY - 0.1, 0.92, false, false);
+    box(scene, 7.0, 0.05, 0.08, cobaltLed, bridgeX, bridgeY - 0.1, -1.92, false, false);
+    for (const bz of [-1.85, 0.85]) {
+      const bGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
+      bGlass.scale.set(6.8, 2.55, 0.05);
+      bGlass.position.set(bridgeX, bridgeY + 1.38, bz);
+      scene.add(bGlass);
+    }
+
+    // Animated Fiber-Optic Data Packets streaming across the Skybridge
+    for (let i = 0; i < 6; i++) {
+      const color = i % 2 === 0 ? '#AB75E5' : '#335AD4';
+      const pkt = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 6),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      pkt.position.set(bridgeX, bridgeY + 0.35, i % 2 === 0 ? -0.1 : -0.9);
+      scene.add(pkt);
+      dcPackets.push({ mesh: pkt, phase: i * 0.17, dir: i % 2 === 0 ? 1 : -1, y: bridgeY + 0.35, z: i % 2 === 0 ? -0.1 : -0.9 });
+    }
   }
 
   function makeLabelSprite(agent) {
@@ -849,15 +998,15 @@ window.RAI_SCENE = (() => {
     return canvasTexture((g, w, h) => {
       const grad = g.createLinearGradient(0, 0, 0, h);
       if (mode === 'dusk') {
-        grad.addColorStop(0, '#0a1022');
-        grad.addColorStop(0.55, '#1b2645');
-        grad.addColorStop(0.85, '#3b2e42');
-        grad.addColorStop(1, '#1a1a28');
+        grad.addColorStop(0, '#10091B');
+        grad.addColorStop(0.5, '#2B154A');
+        grad.addColorStop(0.84, '#6A2BB7');
+        grad.addColorStop(1, '#261734');
       } else {
-        grad.addColorStop(0, '#050811');
-        grad.addColorStop(0.6, '#0a1222');
-        grad.addColorStop(0.88, '#132036');
-        grad.addColorStop(1, '#09101b');
+        grad.addColorStop(0, '#090412');
+        grad.addColorStop(0.55, '#10091B');
+        grad.addColorStop(0.86, '#23133B');
+        grad.addColorStop(1, '#10091B');
       }
       g.fillStyle = grad;
       g.fillRect(0, 0, w, h);
@@ -866,8 +1015,8 @@ window.RAI_SCENE = (() => {
 
   function buildEnvironment() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color('#09101b');
-    scene.fog = new THREE.FogExp2('#09101b', 0.0068);
+    scene.background = new THREE.Color('#10091B');
+    scene.fog = new THREE.FogExp2('#10091B', 0.0062);
 
     skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(125, 32, 20),
@@ -956,7 +1105,7 @@ window.RAI_SCENE = (() => {
 
   function resetCamera() {
     if (!controls || !camera) return;
-    flyTo(new THREE.Vector3(31, 23, 39), new THREE.Vector3(0, 8.3, 0));
+    flyTo(new THREE.Vector3(28, 24, 44), new THREE.Vector3(-5, 8.2, 0));
   }
 
   function updateSelection() {
@@ -1042,6 +1191,15 @@ window.RAI_SCENE = (() => {
         });
       }
       if (ambientParticles) ambientParticles.rotation.y = t * 0.002;
+      dcFans.forEach((f, idx) => { f.rotation.y = t * (idx % 2 === 0 ? 5.5 : -5.5); });
+      dcBlinkers.forEach(b => {
+        b.mat.opacity = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.2 + b.phase));
+      });
+      dcPackets.forEach(p => {
+        const u = (t * 0.45 + p.phase) % 1;
+        const x = p.dir > 0 ? (-12.2 - u * 6.6) : (-18.8 + u * 6.6);
+        p.mesh.position.set(x, p.y, p.z);
+      });
     }
 
     if (controls) controls.update();
@@ -1093,11 +1251,11 @@ window.RAI_SCENE = (() => {
       renderer.shadowMap.needsUpdate = true;
       renderer.physicallyCorrectLights = true;
 
-      camera = new THREE.PerspectiveCamera(37, 1, 0.1, 160);
-      camera.position.set(31, 23, 39);
+      camera = new THREE.PerspectiveCamera(38, 1, 0.1, 180);
+      camera.position.set(28, 24, 44);
 
       controls = new THREE.OrbitControls(camera, canvas);
-      controls.target.set(0, 8.3, 0);
+      controls.target.set(-5, 8.2, 0);
       controls.enableDamping = true;
       controls.dampingFactor = 0.065;
       controls.minDistance = 16;
@@ -1195,7 +1353,7 @@ window.RAI_SCENE = (() => {
       atmosphereMode = atmosphereMode === 'night' ? 'dusk' : 'night';
       const isDusk = atmosphereMode === 'dusk';
       if (scene) {
-        const bg = isDusk ? '#192138' : '#09101b';
+        const bg = isDusk ? '#24123E' : '#10091B';
         scene.background.set(bg);
         if (scene.fog) scene.fog.color.set(bg);
       }

@@ -1,27 +1,31 @@
 /* ==========================================================================
-   RAI HQ V20 · Domain Data (DEMO)
+   Edificio Empresarial RAI AGENCY · Domain Data & Factory Contracts (DEMO)
+   Pisos 1-3: Estructura Empresarial · Piso 4: RAI Web Factory · Piso 5: RAI Media Factory
    ========================================================================== */
 
 window.RAI_DATA = (() => {
   'use strict';
 
   const DEPTS = {
-    MKT: { name: 'Marketing', color: '#d65bf0', floor: 2, col: 0, zone: 'Estrategia y contenido' },
-    DIR: { name: 'Dirección', color: '#e0bb69', floor: 4, col: 0, zone: 'Gobierno y coordinación' },
-    DEV: { name: 'Desarrollo', color: '#67aef2', floor: 3, col: 0, zone: 'Ingeniería de software' },
-    VEN: { name: 'Ventas', color: '#8d84ef', floor: 2, col: 2, zone: 'Comercial y oportunidades' },
-    CORE: { name: 'Núcleo IA', color: '#a28be5', floor: 4, col: 1, zone: 'Orquestación y memoria' },
-    AUD: { name: 'Auditoría', color: '#61c99c', floor: 4, col: 2, zone: 'Calidad y riesgos' },
-    SUP: { name: 'Soporte', color: '#efa36b', floor: 1, col: 2, zone: 'Atención y servicio' },
-    REC: { name: 'Recepción', color: '#b6a9d5', floor: 1, col: 0, zone: 'Entrada y clasificación' },
-    ANA: { name: 'Analítica', color: '#64cfca', floor: 3, col: 2, zone: 'Datos y rentabilidad' }
+    MKT:   { name: 'Marketing', color: '#d65bf0', floor: 2, col: 0, zone: 'Estrategia y contenido' },
+    VEN:   { name: 'Ventas', color: '#8d84ef', floor: 2, col: 2, zone: 'Comercial y oportunidades' },
+    DIR:   { name: 'Dirección', color: '#e0bb69', floor: 3, col: 0, zone: 'Gobierno y coordinación' },
+    CORE:  { name: 'Núcleo IA', color: '#a28be5', floor: 3, col: 1, zone: 'Orquestación y memoria' },
+    DEV:   { name: 'Desarrollo', color: '#67aef2', floor: 3, col: 2, zone: 'Ingeniería de software' },
+    AUD:   { name: 'Auditoría', color: '#61c99c', floor: 3, col: 1, zone: 'Calidad y riesgos' },
+    ANA:   { name: 'Analítica', color: '#64cfca', floor: 3, col: 2, zone: 'Datos y rentabilidad' },
+    SUP:   { name: 'Soporte', color: '#efa36b', floor: 1, col: 2, zone: 'Atención y servicio' },
+    REC:   { name: 'Recepción', color: '#b6a9d5', floor: 1, col: 0, zone: 'Entrada y clasificación' },
+    WEB:   { name: 'RAI Web Factory', color: '#335AD4', floor: 4, col: 1, zone: 'Fábrica de sitios y apps web' },
+    MEDIA: { name: 'RAI Media Factory', color: '#AB75E5', floor: 5, col: 1, zone: 'Fábrica audiovisual y contenido' }
   };
 
   const FLOOR_META = {
-    4: { name: 'Dirección & Gobierno', sub: 'Estrategia · Orquestación · Calidad', count: 12, rooms: ['DIR', 'CORE', 'AUD'], caption: 'DIRECCIÓN · NÚCLEO IA · AUDITORÍA', color: '#d8b45c' },
-    3: { name: 'Ingeniería & Datos', sub: 'Construcción · Medición · Inteligencia', count: 8, rooms: ['DEV', 'LAB', 'ANA'], caption: 'DESARROLLO · COLABORACIÓN · ANALÍTICA', color: '#76b7e7' },
-    2: { name: 'Marketing & Comercial', sub: 'Adquisición · Contenido · Ventas', count: 8, rooms: ['MKT', 'STUDIO', 'VEN'], caption: 'MARKETING · ESTUDIO · VENTAS', color: '#b28bd7' },
-    1: { name: 'Atención & Servicio', sub: 'Recepción · Experiencia · Soporte', count: 8, rooms: ['REC', 'LOUNGE', 'SUP'], caption: 'RECEPCIÓN · LOUNGE · SOPORTE', color: '#71c5b1' }
+    5: { name: 'RAI Media Factory', sub: 'Guión · Producción Audiovisual · Publicación', count: 4, rooms: ['MEDIA_LAB', 'MEDIA', 'MEDIA_PUB'], caption: 'PISO 05 · RAI MEDIA FACTORY', color: '#AB75E5', factoryId: 'rai-media-factory' },
+    4: { name: 'RAI Web Factory', sub: 'Arquitectura Web · UI/UX · QA Visual', count: 4, rooms: ['WEB_LAB', 'WEB', 'WEB_QA'], caption: 'PISO 04 · FÁBRICA WEB', color: '#335AD4', factoryId: 'rai-web-factory' },
+    3: { name: 'Dirección & Ingeniería', sub: 'Gobierno · Núcleo IA · Desarrollo', count: 20, rooms: ['DIR', 'CORE', 'DEV'], caption: 'DIRECCIÓN · NÚCLEO IA · DESARROLLO', color: '#DDAA53', factoryId: 'corp-core' },
+    2: { name: 'Marketing & Comercial', sub: 'Adquisición · Estudio · Ventas', count: 8, rooms: ['MKT', 'STUDIO', 'VEN'], caption: 'MARKETING · ESTUDIO · VENTAS', color: '#d65bf0', factoryId: 'corp-core' },
+    1: { name: 'Atención & Servicio', sub: 'Recepción · Lounge · Soporte', count: 8, rooms: ['REC', 'LOUNGE', 'SUP'], caption: 'RECEPCIÓN · LOUNGE · SOPORTE', color: '#5CE0A8', factoryId: 'corp-core' }
   };
 
   const RAW = [
@@ -29,7 +33,7 @@ window.RAI_DATA = (() => {
     ['MKT-02', 'Estratega Digital', 'MKT', 'Diseña audiencias, embudos y calendario', 'Lectura de datos autorizados', 'L1'],
     ['MKT-03', 'Copywriter', 'MKT', 'Produce copys para anuncios, web y mensajes', 'Borradores únicamente', 'L1'],
     ['MKT-04', 'Especialista en Publicidad', 'MKT', 'Estructura campañas, creativos y experimentos', 'Sin gasto ni publicación automática', 'L1'],
-    ['DIR-01', 'Director de Operaciones', 'DIR', 'Recibe misiones y coordina departamentos', 'Orquesta; no elude permisos', 'L2'],
+    ['DIR-01', 'Director de Operaciones', 'DIR', 'Recibe misiones y coordina departamentos y fábricas', 'Orquesta; no elude permisos', 'L2'],
     ['DIR-02', 'Planificador Estratégico', 'DIR', 'Descompone objetivos y dependencias', 'Planes sujetos a revisión', 'L1'],
     ['DIR-03', 'Coordinador de Proyectos', 'DIR', 'Ordena tareas por estado y responsable', 'Escritura en CRM según permisos', 'L2'],
     ['DIR-04', 'Supervisor de Productividad', 'DIR', 'Monitorea cuellos de botella y alertas', 'No altera prioridades críticas solo', 'L1'],
@@ -60,28 +64,42 @@ window.RAI_DATA = (() => {
     ['ANA-01', 'Director de Analítica', 'ANA', 'Define indicadores y calidad de medición', 'No afirma causalidad sin evidencia', 'L1'],
     ['ANA-02', 'Analista de Datos', 'ANA', 'Calcula métricas y anomalías', 'Solo lecturas autorizadas', 'L1'],
     ['ANA-03', 'Especialista en Rentabilidad', 'ANA', 'Estima costos y margen por proyecto', 'No presenta estimaciones como hechos', 'L1'],
-    ['ANA-04', 'Generador de Reportes', 'ANA', 'Compone informes ejecutivos', 'Informe para revisión', 'L1']
+    ['ANA-04', 'Generador de Reportes', 'ANA', 'Compone informes ejecutivos', 'Informe para revisión', 'L1'],
+    // Piso 4: RAI Web Factory
+    ['WEB-DIR-01', 'Director RAI Web Factory', 'WEB', 'Orquesta producción de sitios web de alta gama', 'Entrega reporte al Edificio Central', 'L2'],
+    ['WEB-UI-02', 'Diseñador de Sistemas UI', 'WEB', 'Genera tokens, retículas y componentes web', 'Rama aislada en Web Factory', 'L1'],
+    ['WEB-FE-03', 'Ingeniero Frontend Web', 'WEB', 'Ensambla páginas, animaciones y responsive', 'Sin deploy a producción sin gate', 'L2'],
+    ['WEB-QA-04', 'Auditor Web & Lighthouse', 'WEB', 'Valida rendimiento, SEO técnico y accesibilidad', 'Solo lectura y reporte QA', 'L1'],
+    // Piso 5: RAI Media Factory
+    ['MEDIA-DIR-01', 'Director RAI Media Factory', 'MEDIA', 'Coordina los 10 agentes de producción audiovisual', 'No publica externamente sin permiso', 'L2'],
+    ['MEDIA-SCR-02', 'Guionista & Hooks', 'MEDIA', 'Estructura guiones, carruseles y storytelling', 'Borradores alineados a Brand Book', 'L1'],
+    ['MEDIA-VIS-03', 'Productor Visual & Reels', 'MEDIA', 'Genera piezas gráficas y clips audiovisuales', 'Activos en carpeta local de Media', 'L1'],
+    ['MEDIA-QA-04', 'Verificador de Marca Media', 'MEDIA', 'Comprueba paleta, tipografía y claims antes de salida', 'Bloquea piezas fuera de norma', 'L2']
   ];
 
-  const WALKERS = new Set(['MKT-02', 'DIR-02', 'DEV-04', 'VEN-04', 'CORE-01', 'AUD-02', 'SUP-01', 'REC-03', 'ANA-02']);
-  const RUNNING = new Set(['MKT-03', 'DIR-01', 'DEV-02', 'CORE-01', 'AUD-01', 'ANA-02', 'REC-02']);
-  const WAITING = new Set(['MKT-01', 'AUD-04']);
+  const WALKERS = new Set(['MKT-02', 'DIR-02', 'DEV-04', 'VEN-04', 'CORE-01', 'SUP-01', 'REC-03', 'WEB-FE-03', 'MEDIA-VIS-03']);
+  const RUNNING = new Set(['MKT-03', 'DIR-01', 'DEV-02', 'CORE-01', 'AUD-01', 'ANA-02', 'REC-02', 'WEB-DIR-01', 'MEDIA-DIR-01']);
+  const WAITING = new Set(['MKT-01', 'AUD-04', 'MEDIA-QA-04']);
 
   const TASKS = {
-    'CORE-01': 'Distribuir subtareas y revisar dependencias',
+    'CORE-01': 'Distribuir subtareas entre pisos y fábricas',
     'MKT-03': 'Redactar variantes de propuesta comercial',
     'DEV-02': 'Preparar componentes de la experiencia web',
     'AUD-01': 'Validar criterios de calidad y marca',
     'ANA-02': 'Consolidar métricas del CRM',
     'REC-02': 'Clasificar solicitudes entrantes',
-    'DIR-01': 'Coordinar la misión entre departamentos',
+    'DIR-01': 'Coordinar orden central con Web y Media Factory',
     'MKT-01': 'Esperando aprobación humana de estrategia',
-    'AUD-04': 'Revisión de riesgos y permisos'
+    'AUD-04': 'Revisión de riesgos y permisos',
+    'WEB-DIR-01': 'Supervisar build de landing corporativa (Piso 4)',
+    'MEDIA-DIR-01': 'Coordinar lote audiovisual de 10 agentes (Piso 5)',
+    'MEDIA-QA-04': 'Verificando cumplimiento RAI ORBIT 2.0'
   };
 
   const MODEL_BY_DEPT = {
     MKT: 'Casual_Hoodie', DIR: 'Suit', DEV: 'Worker', VEN: 'Casual_2',
-    CORE: 'Suit', AUD: 'Worker', SUP: 'Worker', REC: 'Casual_2', ANA: 'Casual_Hoodie'
+    CORE: 'Suit', AUD: 'Worker', SUP: 'Worker', REC: 'Casual_2',
+    ANA: 'Casual_Hoodie', WEB: 'Worker', MEDIA: 'Casual_Hoodie'
   };
 
   const SKINS = ['#d2a17e', '#9a684b', '#e0b38b', '#80553c', '#c48e69', '#f0c5a0'];
@@ -104,30 +122,77 @@ window.RAI_DATA = (() => {
     hair: HAIRS[i % HAIRS.length]
   }));
 
+  const FACTORIES_DEFAULT = [
+    {
+      factory_id: 'corp-core',
+      floor: '1–3',
+      name: 'Estructura Empresarial',
+      director_id: 'DIR-01',
+      capabilities: ['Orquestación', 'Marketing', 'Desarrollo', 'Ventas', 'Soporte', 'Auditoría'],
+      interface_url: '#campus',
+      local_path: './',
+      connection_status: 'DEMO_LOCAL',
+      protocol_version: '1.0.0'
+    },
+    {
+      factory_id: 'rai-web-factory',
+      floor: 4,
+      name: 'RAI Web Factory',
+      director_id: 'WEB-DIR-01',
+      capabilities: ['Sitios Web', 'Landing Pages', 'Componentes UI', 'SEO Técnico', 'QA Visual'],
+      interface_url: 'http://127.0.0.1:5182/',
+      local_path: '../RAI Web Factory',
+      connection_status: 'DISCONNECTED',
+      protocol_version: '1.0.0'
+    },
+    {
+      factory_id: 'rai-media-factory',
+      floor: 5,
+      name: 'RAI Media Factory',
+      director_id: 'MEDIA-DIR-01',
+      capabilities: ['Guiones', '10 Agentes Media', 'Reels & Carruseles', 'Edición', 'Publicación'],
+      interface_url: 'http://127.0.0.1:5183/',
+      local_path: '../RAI Media Factory',
+      connection_status: 'DISCONNECTED',
+      protocol_version: '1.0.0'
+    }
+  ];
+
+  const SETTINGS_DEFAULT = {
+    buildingName: 'Edificio Empresarial RAI AGENCY',
+    humanGate: true,
+    blockExternalSpend: true,
+    deduplicateOrders: true,
+    dailyBudgetCapUsd: 25,
+    atmosphere: 'night',
+    qualityMode: 'performance',
+    show3dLabels: false,
+    autoRotate: false
+  };
+
   const feedItems = [
-    { icon: '↗', tone: 'purple', agent: 'CORE-01', msg: 'Distribuye dependencias entre equipos de trabajo.', time: 'AHORA' },
-    { icon: '✦', tone: '', agent: 'MKT-03', msg: 'Prepara variantes de una propuesta comercial.', time: '00:18' },
-    { icon: '✓', tone: 'green', agent: 'AUD-01', msg: 'Contrasta entregable con criterios de calidad.', time: '00:31' },
-    { icon: '⌁', tone: 'blue', agent: 'DIR-02', msg: 'Recorre el área de coordinación del piso 04.', time: '00:46' },
-    { icon: '↔', tone: '', agent: 'DEV-02', msg: 'Trabaja en componentes de interfaz V20.', time: '01:02' }
+    { icon: '↗', tone: 'purple', agent: 'DIR-01', msg: 'Enruta orden central hacia Piso 04 (Web Factory) y Piso 05 (Media Factory).', time: 'AHORA' },
+    { icon: '✦', tone: '', agent: 'WEB-DIR-01', msg: 'Prepara arquitectura de sitio web en rama aislada (Piso 04).', time: '00:12' },
+    { icon: '◈', tone: 'purple', agent: 'MEDIA-DIR-01', msg: 'Coordina lote de contenido audiovisual (Piso 05 · 10 agentes).', time: '00:24' },
+    { icon: '✓', tone: 'green', agent: 'AUD-01', msg: 'Contrasta entregable con criterios de marca RAI ORBIT 2.0.', time: '00:38' },
+    { icon: '↔', tone: 'blue', agent: 'CORE-01', msg: 'Sincroniza telemetría de memoria y nodos con el Data Center.', time: '00:55' }
   ];
 
   const missionTasks = [
-    { id: 'T01', agent: 'REC-02', title: 'Clasificar solicitud entrante', status: 'DONE', gate: false, note: 'Contexto inicial validado' },
-    { id: 'T02', agent: 'DIR-01', title: 'Definir alcance y asignar equipos', status: 'DONE', gate: false, note: 'Plan entregado a CORE-01' },
-    { id: 'T03', agent: 'CORE-01', title: 'Orquestar dependencias DAG', status: 'RUNNING', gate: false, note: '3 ramas en paralelo' },
-    { id: 'T04', agent: 'MKT-03', title: 'Generar variantes de copy', status: 'RUNNING', gate: false, note: 'Solo borradores locales' },
-    { id: 'T05', agent: 'DEV-02', title: 'Construir vista y componentes', status: 'RUNNING', gate: false, note: 'Rama aislada · sin merge' },
-    { id: 'T06', agent: 'AUD-01', title: 'Auditoría de marca y calidad', status: 'PENDING', gate: false, note: 'Verifica criterios objetivos' },
-    { id: 'T07', agent: 'AUD-04', title: 'Compuerta de aprobación humana', status: 'WAITING', gate: true, note: 'Requiere firma de Reiner antes de salida' }
+    { id: 'ORD-01', agent: 'DIR-01', title: 'Recibir objetivo central y deduplicar', status: 'DONE', gate: false, note: 'Contrato v1.0 · sin colisiones' },
+    { id: 'ORD-02', agent: 'CORE-01', title: 'Asignar dependencias por piso', status: 'DONE', gate: false, note: 'Piso 04 + Piso 05 sincronizados' },
+    { id: 'ORD-03', agent: 'WEB-DIR-01', title: 'Generar landing y componentes (Piso 04)', status: 'RUNNING', gate: false, note: 'Adaptador Web Factory (DEMO)' },
+    { id: 'ORD-04', agent: 'MEDIA-DIR-01', title: 'Producir carrusel + reel (Piso 05)', status: 'RUNNING', gate: false, note: 'Adaptador Media Factory (DEMO)' },
+    { id: 'ORD-05', agent: 'AUD-01', title: 'Auditoría técnica y de marca', status: 'PENDING', gate: false, note: 'Verifica paleta y claims' },
+    { id: 'ORD-06', agent: 'MEDIA-QA-04', title: 'Compuerta de aprobación humana', status: 'WAITING', gate: true, note: 'Requiere firma de Reiner antes de publicar' }
   ];
 
   const governanceCards = [
-    { level: 'L0 · Servicio Determinista', title: 'Núcleo sin autonomía externa', desc: 'CORE-01..04 ejecutan reglas deterministas, enrutamiento y trazabilidad. Nunca improvisan permisos.', badge: 'ACTIVO EN DISEÑO' },
-    { level: 'L1 · Lectura & Borradores', title: 'Operación segura por defecto', desc: 'La mayoría de los 36 agentes solo leen fuentes autorizadas y producen borradores revisables.', badge: 'POR DEFECTO' },
+    { level: 'L0 · Servicio Determinista', title: 'Núcleo sin autonomía externa', desc: 'CORE-01..04 ejecutan reglas deterministas, deduplicación y trazabilidad en el Data Center.', badge: 'ACTIVO EN DISEÑO' },
+    { level: 'L1 · Lectura & Borradores', title: 'Operación segura por defecto', desc: 'Los agentes producen borradores en su propia carpeta raíz sin alterar sistemas externos.', badge: 'POR DEFECTO' },
     { level: 'L2 · Propuesta con Compuerta', title: 'Aprobación humana obligatoria', desc: 'Ningún envío externo, cambio de precio, despliegue o escritura en CRM ocurre sin confirmación.', badge: 'COMPUERTA ACTIVA' },
-    { level: 'L3 / L4 · Bloqueado', title: 'Producción aislada', desc: 'La ejecución autónoma en producción permanece deshabilitada hasta superar pruebas en LOCAL y STAGING.', badge: 'BLOQUEADO' }
+    { level: 'L3 / L4 · Aislamiento CRM', title: 'Contratos por servicio', desc: 'El CRM comercial opera separado de las oficinas internas RAI y consume solo servicios autorizados.', badge: 'PROTEGIDO' }
   ];
 
-  return { DEPTS, FLOOR_META, agents, feedItems, missionTasks, governanceCards };
+  return { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards };
 })();

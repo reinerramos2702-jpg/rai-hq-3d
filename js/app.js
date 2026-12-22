@@ -1,14 +1,30 @@
 /* ==========================================================================
-   RAI HQ V20 · Application Controller & Interactive Views
+   Edificio Empresarial RAI AGENCY · Application Controller
+   5-Floor Elevator, Command Center, Factory Registry & Settings Module
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const { DEPTS, FLOOR_META, agents, feedItems, missionTasks, governanceCards } = window.RAI_DATA;
+  const { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards } = window.RAI_DATA;
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const LS_SETTINGS = 'rai.edificio.settings.v1';
+  const LS_FACTORIES = 'rai.edificio.factories.v1';
+
+  let settings = { ...SETTINGS_DEFAULT };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null');
+    if (saved) settings = { ...SETTINGS_DEFAULT, ...saved };
+  } catch (e) { /* ignore */ }
+
+  let factories = [...FACTORIES_DEFAULT];
+  try {
+    const savedF = JSON.parse(localStorage.getItem(LS_FACTORIES) || 'null');
+    if (Array.isArray(savedF) && savedF.length) factories = savedF;
+  } catch (e) { /* ignore */ }
 
   let selectedFloor = 4;
   let selectedAgent = 'CORE-01';
@@ -17,14 +33,13 @@
   let dirFilter = 'ALL';
   let dirQuery = '';
   let toastTimer = 0;
-  let lastFocusedEl = null;
 
   function toast(msg) {
     const el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
   function statusText(a) {
@@ -35,10 +50,10 @@
   }
 
   function statusColor(a) {
-    if (a.state === 'RUNNING') return '#5fd19f';
-    if (a.state === 'WAITING_APPROVAL') return '#eeaa6b';
-    if (a.moving) return '#7cb9f0';
-    return '#758399';
+    if (a.state === 'RUNNING') return '#5CE0A8';
+    if (a.state === 'WAITING_APPROVAL') return '#F2AC63';
+    if (a.moving) return '#6C98FF';
+    return '#9D8CB5';
   }
 
   function floorAgentCount(f) {
@@ -55,32 +70,33 @@
     $$('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + view));
 
     const crumbs = {
-      campus: 'VIRTUAL OPERATIONS CAMPUS',
-      agents: 'DIRECTORIO DE 36 AGENTES',
-      missions: 'MISIONES Y FLUJO DAG',
-      governance: 'GOBERNANZA Y AUDITORÍA'
+      campus: 'TORRE DE OPERACIONES 3D',
+      agents: 'DIRECTORIO DE AGENTES Y FÁBRICAS',
+      missions: 'FÁBRICAS & CENTRO DE MANDO',
+      governance: 'GOBERNANZA Y AUDITORÍA',
+      settings: 'CONFIGURACIONES DEL EDIFICIO'
     };
-    $('#crumbCurrent').textContent = crumbs[view] || 'RAI HQ';
+    $('#crumbCurrent').textContent = crumbs[view] || 'EDIFICIO EMPRESARIAL';
 
-    window.RAI_SCENE.setViewActive?.(view === 'campus');
     if (view === 'campus') setTimeout(() => window.RAI_SCENE.resize(), 40);
-    if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function renderFloors() {
-    $('#floorList').innerHTML = [4, 3, 2, 1].map(f => {
+    $('#floorList').innerHTML = [5, 4, 3, 2, 1].map(f => {
       const m = FLOOR_META[f];
       const n = floorAgentCount(f);
       const running = agents.filter(a => DEPTS[a.dept].floor === f && a.state === 'RUNNING').length;
-      const roomsText = m.rooms.map(c => c === 'LAB' ? 'Colaboración' : c === 'STUDIO' ? 'Estudio' : c === 'LOUNGE' ? 'Lounge' : DEPTS[c].name).join(' · ');
+      const roomsText = f >= 4
+        ? m.sub
+        : m.rooms.map(c => c === 'LAB' ? 'Colaboración' : c === 'STUDIO' ? 'Estudio' : c === 'LOUNGE' ? 'Lounge' : DEPTS[c].name).join(' · ');
       return `
         <button class="floor-btn ${f === selectedFloor ? 'active' : ''}" data-floor="${f}" style="--floor-color:${m.color}">
           <div class="floor-top">
             <span class="floor-num">PISO 0${f}</span>
             <span class="floor-agents tabular">${String(n).padStart(2, '0')} AG.</span>
           </div>
-          <div class="floor-name">${m.name}</div>
-          <div class="floor-depts">${roomsText}</div>
+          <div class="floor-name">${esc(m.name)}</div>
+          <div class="floor-depts">${esc(roomsText)}</div>
           <div class="floor-bottom">
             <span class="floor-bars"><i></i><i></i><i></i></span>
             <span class="floor-activity tabular">${running} ${running === 1 ? 'activo' : 'activos'}</span>
@@ -109,15 +125,15 @@
       <p class="agent-description">${esc(a.role)}.</p>
       <div class="detail-pairs">
         <div class="detail-pair"><small>UBICACIÓN</small><b>Piso 0${d.floor} · ${d.name}</b></div>
-        <div class="detail-pair"><small>TIPO</small><b>${a.id.startsWith('CORE') ? 'Servicio núcleo' : 'Agente especialista'}</b></div>
+        <div class="detail-pair"><small>TIPO</small><b>${a.id.startsWith('CORE') ? 'Servicio núcleo' : a.id.includes('DIR') ? 'Director' : 'Especialista'}</b></div>
         <div class="detail-pair"><small>AUTONOMÍA</small><b>Nivel ${a.level}</b></div>
-        <div class="detail-pair"><small>RUNTIME</small><b>No conectado</b></div>
+        <div class="detail-pair"><small>RUNTIME</small><b>Contrato v1.0</b></div>
       </div>`;
 
     const pct = a.state === 'RUNNING' ? a.progress : a.state === 'WAITING_APPROVAL' ? 100 : a.moving ? 35 : 0;
     const barBg = a.state === 'WAITING_APPROVAL'
       ? 'linear-gradient(90deg,#d18a56,#f0c08b)'
-      : 'linear-gradient(90deg,#b89143,#e8c97a)';
+      : 'linear-gradient(90deg,#DDAA53,#F2C977)';
 
     $('#agentTask').innerHTML = `
       <div class="section-mini-title"><span>Actividad asignada</span><small class="tabular">${pct}%</small></div>
@@ -136,8 +152,8 @@
     $('#eventList').innerHTML = feedItems.map(f => `
       <div class="event">
         <div class="event-icon ${f.tone}">${f.icon}</div>
-        <div><b>${f.agent}</b><p>${f.msg}</p></div>
-        <time class="tabular">${f.time}</time>
+        <div><b>${esc(f.agent)}</b><p>${esc(f.msg)}</p></div>
+        <time class="tabular">${esc(f.time)}</time>
       </div>`).join('');
   }
 
@@ -145,10 +161,10 @@
     const f = selectedFloor;
     const m = FLOOR_META[f];
     $('#hudFloorName').textContent = isolateFloor ? `Piso 0${f} · ${m.name}` : 'Edificio completo';
-    $('#hudFloorSub').textContent = isolateFloor ? m.sub : 'Arquitectura · equipos · movimiento';
-    $('#hudFloorCode').textContent = `HQ / P0${f}`;
+    $('#hudFloorSub').textContent = isolateFloor ? m.sub : 'Torre 5 pisos · Data Center · Ascensor';
+    $('#hudFloorCode').textContent = `TORRE / P0${f}`;
     $('#hudFloorCaption').textContent = m.caption;
-    $('#stageSubtitle').textContent = isolateFloor ? `Vista aislada · piso 0${f}` : `Edificio completo · foco en piso 0${f}`;
+    $('#stageSubtitle').textContent = isolateFloor ? `Vista aislada · piso 0${f}` : `Edificio completo · ascensor en piso 0${f}`;
   }
 
   function selectAgent(id, focus = true) {
@@ -171,10 +187,6 @@
     renderFloors();
     renderInspector();
     updateHud();
-    const activeFloorBtn = $(`.floor-btn[data-floor="${selectedFloor}"]`);
-    if (activeFloorBtn && window.innerWidth <= 768) {
-      activeFloorBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
     if (focus && window.RAI_SCENE.isReady()) window.RAI_SCENE.focusFloor(selectedFloor);
   }
 
@@ -186,11 +198,10 @@
     toast(isolateFloor ? `Mostrando únicamente el piso 0${selectedFloor}` : 'Edificio completo restaurado');
   }
 
-  // Directory View
   function renderDirectory() {
     const depts = ['ALL', ...Object.keys(DEPTS)];
     $('#agentFilterPills').innerHTML = depts.map(d =>
-      `<button class="pill-btn ${dirFilter === d ? 'active' : ''}" data-dept="${d}">${d === 'ALL' ? 'Todos (36)' : d}</button>`
+      `<button class="pill-btn ${dirFilter === d ? 'active' : ''}" data-dept="${d}">${d === 'ALL' ? `Todos (${agents.length})` : d}</button>`
     ).join('');
 
     const q = dirQuery.trim().toLowerCase();
@@ -222,24 +233,41 @@
     }).join('') || `<p style="color:var(--ink-muted)">No hay agentes que coincidan con "${esc(dirQuery)}".</p>`;
   }
 
-  // Missions View
+  function renderFactories() {
+    $('#factoryCountBadge').textContent = String(factories.length).padStart(2, '0') + ' REGISTRADAS';
+    $('#metricFactories').innerHTML = `${String(factories.length).padStart(2, '0')} <small>unidades raíz</small>`;
+    $('#factoriesList').innerHTML = factories.map(f => {
+      const badgeColor = f.connection_status === 'CONNECTED' || f.connection_status === 'DEMO_LOCAL' ? 'var(--green-400)' : 'var(--orange-400)';
+      return `
+        <div class="factory-row">
+          <div>
+            <b>Piso ${esc(f.floor)} · ${esc(f.name)}</b>
+            <small>Director: ${esc(f.director_id)} · Ruta: ${esc(f.local_path || 'N/A')} · ${esc(f.interface_url)}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="state-chip" style="margin:0;color:${badgeColor};border:1px solid ${badgeColor}40;background:${badgeColor}14">${esc(f.connection_status)}</span>
+            ${typeof f.floor === 'number' && f.floor <= 5 ? `<button class="team-agent" data-jump-floor="${f.floor}">Ir al piso</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
   function renderMissions() {
     $('#dagGrid').innerHTML = missionTasks.map(t => `
       <article class="dag-card ${t.gate ? 'gate' : ''}">
         <div class="floor-top">
-          <span class="floor-num">${t.id} · ${t.agent}</span>
-          <span class="floor-agents">${t.status}</span>
+          <span class="floor-num">${esc(t.id)} · ${esc(t.agent)}</span>
+          <span class="floor-agents">${esc(t.status)}</span>
         </div>
         <div class="floor-name" style="margin-top:2px">${esc(t.title)}</div>
         <div class="floor-depts">${esc(t.note)}</div>
         <div class="tile-foot" style="margin-top:8px">
-          <span style="font-size:11px;color:${t.gate ? 'var(--orange-400)' : 'var(--ink-muted)'}">${t.gate ? 'Compuerta humana' : 'Tarea simulada'}</span>
+          <span style="font-size:11px;color:${t.gate ? 'var(--orange-400)' : 'var(--ink-muted)'}">${t.gate ? 'Compuerta humana' : 'Orden de contrato'}</span>
           <button class="team-agent" data-jump-agent="${t.agent}">Inspeccionar</button>
         </div>
       </article>`).join('');
   }
 
-  // Governance View
   function renderGovernance() {
     $('#govGrid').innerHTML = governanceCards.map(c => `
       <article class="dag-card">
@@ -252,14 +280,25 @@
       </article>`).join('');
   }
 
-  // Command Palette
+  function syncSettingsUI() {
+    $('#cfgBuildingName').value = settings.buildingName;
+    $('#cfgBudgetCap').value = settings.dailyBudgetCapUsd;
+    $('#cfgHumanGate').checked = !!settings.humanGate;
+    $('#cfgBlockExternal').checked = !!settings.blockExternalSpend;
+    $('#cfgDeduplicate').checked = !!settings.deduplicateOrders;
+    $('#cfgQualityMode').value = settings.qualityMode;
+    $('#cfgLabels3d').checked = !!settings.show3dLabels;
+    $('#brandCrumb').textContent = settings.buildingName.toUpperCase();
+    document.title = settings.buildingName + ' · Centro de Mando 3D';
+  }
+
   function renderCmdList(query = '') {
     const q = query.trim().toLowerCase();
     const items = [];
-    [4, 3, 2, 1].forEach(f => {
+    [5, 4, 3, 2, 1].forEach(f => {
       const m = FLOOR_META[f];
       if (!q || `piso ${f} ${m.name}`.toLowerCase().includes(q)) {
-        items.push({ type: 'floor', id: f, label: `Piso 0${f} · ${m.name}`, meta: 'ENFOCAR PISO' });
+        items.push({ type: 'floor', id: f, label: `Piso 0${f} · ${m.name}`, meta: 'MOVER ASCENSOR' });
       }
     });
     agents.forEach(a => {
@@ -274,19 +313,8 @@
       </button>`).join('') || `<p style="color:var(--ink-muted)">Sin coincidencias.</p>`;
   }
 
-  function openModal(id) {
-    lastFocusedEl = document.activeElement;
-    $(id).classList.add('show');
-  }
-  function closeModal(id) {
-    const el = $(id);
-    if (!el.classList.contains('show')) return;
-    el.classList.remove('show');
-    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-      lastFocusedEl.focus();
-      lastFocusedEl = null;
-    }
-  }
+  function openModal(id) { $(id).classList.add('show'); }
+  function closeModal(id) { $(id).classList.remove('show'); }
 
   // Event Wiring
   $$('.rail-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
@@ -342,12 +370,17 @@
   $('#agentFocusBtn').addEventListener('click', () => { if (window.RAI_SCENE.isReady()) window.RAI_SCENE.focusAgent(selectedAgent); });
   $('#teamFocusBtn').addEventListener('click', () => setIsolate(true));
 
-  // Directory & Missions jump-to-3D delegation
   document.addEventListener('click', e => {
     const jump = e.target.closest('[data-jump-agent]');
     if (jump) {
       switchView('campus');
       selectAgent(jump.dataset.jumpAgent, true);
+      return;
+    }
+    const jFloor = e.target.closest('[data-jump-floor]');
+    if (jFloor) {
+      switchView('campus');
+      setFloor(jFloor.dataset.jumpFloor, true);
     }
   });
 
@@ -360,6 +393,83 @@
   $('#agentSearchInput').addEventListener('input', e => {
     dirQuery = e.target.value;
     renderDirectory();
+  });
+
+  // Order Dispatch Form
+  $('#orderForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const target = $('#orderTarget').value;
+    const priority = $('#orderPriority').value;
+    const obj = $('#orderObjective').value.trim();
+    const crit = $('#orderCriteria').value.trim() || 'Revisión humana antes de salida';
+    if (!obj) return;
+    const id = 'ORD-' + String(missionTasks.length + 1).padStart(2, '0');
+    missionTasks.unshift({ id, agent: target, title: obj, status: 'RECEIVED', gate: settings.humanGate, note: `Prioridad ${priority} · ${crit}` });
+    feedItems.unshift({ icon: '↗', tone: 'purple', agent: target, msg: `Nueva orden ${id}: ${obj}`, time: 'AHORA' });
+    $('#orderObjective').value = '';
+    $('#orderCriteria').value = '';
+    renderMissions();
+    renderFeed();
+    toast(`Orden ${id} enviada a ${target}`);
+  });
+
+  // Settings Module Wiring
+  $('#cfgSaveBtn').addEventListener('click', () => {
+    settings.buildingName = $('#cfgBuildingName').value.trim() || SETTINGS_DEFAULT.buildingName;
+    settings.dailyBudgetCapUsd = Number($('#cfgBudgetCap').value) || 25;
+    settings.humanGate = $('#cfgHumanGate').checked;
+    settings.blockExternalSpend = $('#cfgBlockExternal').checked;
+    settings.deduplicateOrders = $('#cfgDeduplicate').checked;
+    settings.qualityMode = $('#cfgQualityMode').value;
+    settings.show3dLabels = $('#cfgLabels3d').checked;
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    window.RAI_SCENE.setQualityMode(settings.qualityMode);
+    syncSettingsUI();
+    toast('Configuración guardada localmente');
+  });
+
+  $('#cfgExportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ settings, factories }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rai-edificio-config.json';
+    a.click();
+    toast('Configuración exportada en JSON');
+  });
+
+  $('#cfgResetBtn').addEventListener('click', () => {
+    settings = { ...SETTINGS_DEFAULT };
+    factories = [...FACTORIES_DEFAULT];
+    localStorage.removeItem(LS_SETTINGS);
+    localStorage.removeItem(LS_FACTORIES);
+    syncSettingsUI();
+    renderFactories();
+    toast('Valores por defecto restaurados');
+  });
+
+  $('#addFactoryForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#newFacId').value.trim();
+    const name = $('#newFacName').value.trim();
+    const floor = Number($('#newFacFloor').value);
+    const director = $('#newFacDirector').value.trim();
+    if (!id || !name || !director) return;
+    factories.push({
+      factory_id: id,
+      floor,
+      name,
+      director_id: director,
+      capabilities: ['Modular'],
+      interface_url: $('#newFacUrl').value.trim() || 'pendiente',
+      local_path: $('#newFacPath').value.trim() || '../' + name,
+      connection_status: 'DISCONNECTED',
+      protocol_version: '1.0.0'
+    });
+    localStorage.setItem(LS_FACTORIES, JSON.stringify(factories));
+    renderFactories();
+    $('#addFactoryForm').reset();
+    $('#newFacFloor').value = String(floor + 1);
+    toast(`Fábrica ${name} registrada en Piso ${floor}`);
   });
 
   // Modals & Command Palette
@@ -386,7 +496,7 @@
     else selectAgent(item.dataset.cmdId, true);
   });
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts (1-5 elevator floors, Ctrl+K, Space, Esc)
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -398,12 +508,12 @@
       closeModal('#cmdModal');
       return;
     }
-    if (document.activeElement?.tagName === 'INPUT') return;
-    if (['1', '2', '3', '4'].includes(e.key) && currentView === 'campus') setFloor(e.key, true);
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    if (['1', '2', '3', '4', '5'].includes(e.key) && currentView === 'campus') setFloor(e.key, true);
     if (e.key === ' ' && currentView === 'campus') { e.preventDefault(); $('#pauseBtn').click(); }
   });
 
-  // Pointer-reactive radial spotlight (desktop hover devices only, rAF-throttled)
+  // Pointer-reactive radial spotlight (skip when dragging on 3D canvas)
   if (window.matchMedia('(hover: hover)').matches) {
     let spotRaf = 0;
     let lastEvent = null;
@@ -423,29 +533,17 @@
     }, { passive: true });
   }
 
-  // Animated Scroll-Edge Mask for horizontal mobile strips
-  function bindScrollMask(el) {
-    if (!el) return;
-    const sync = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      el.classList.toggle('mask-left', el.scrollLeft > 8);
-      el.classList.toggle('mask-right', max > 8 && el.scrollLeft < max - 8);
-    };
-    el.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync, { passive: true });
-    requestAnimationFrame(sync);
-  }
-  bindScrollMask($('#floorList'));
-  bindScrollMask($('.stage-tools'));
-
   // Initial Render
+  syncSettingsUI();
   renderFloors();
   renderInspector();
   renderFeed();
   renderDirectory();
+  renderFactories();
   renderMissions();
   renderGovernance();
   updateHud();
+  $('#metricAgents').innerHTML = `${agents.length} <small>en torre</small>`;
   $('#metricRunning').innerHTML = String(agents.filter(a => a.state === 'RUNNING').length).padStart(2, '0') + ' <small>activos</small>';
 
   window.RAI_SCENE.init({

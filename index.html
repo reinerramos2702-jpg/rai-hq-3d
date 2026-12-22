@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#06080e">
-  <title>RAI HQ · Virtual Operations Campus (V20 Studio)</title>
+  <meta name="theme-color" content="#10091B">
+  <title>Edificio Empresarial RAI AGENCY · Centro de Mando 3D</title>
   <link rel="icon" type="image/png" href="./logo-rai.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,26 +15,29 @@
 <body>
 <div class="app-shell">
   <aside class="rail" aria-label="Navegación principal">
-    <button class="brand-mark" id="brandBtn" title="RAI Agency · Ir al Campus 3D" aria-label="RAI Agency">
+    <button class="brand-mark" id="brandBtn" title="Edificio Empresarial RAI AGENCY" aria-label="RAI Agency">
       <img src="./logo-rai.png" alt="RAI" onerror="this.style.display='none'">
     </button>
     <nav class="rail-nav">
-      <button class="rail-btn active" data-view="campus" title="Campus 3D" aria-label="Campus 3D" aria-current="page">
+      <button class="rail-btn active" data-view="campus" title="Edificio 3D & Ascensor" aria-label="Edificio 3D" aria-current="page">
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M8 21v-7h8v7M8 10h8"/></svg>
       </button>
-      <button class="rail-btn" data-view="agents" title="Directorio de 36 Agentes" aria-label="Directorio de Agentes">
+      <button class="rail-btn" data-view="agents" title="Directorio de Agentes" aria-label="Directorio de Agentes">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 2.8-5 6.5-5s5.9 1.6 6.5 5M16 5.5a3 3 0 0 1 0 5.8M17 15c2.6.4 4.1 2 4.5 5"/></svg>
       </button>
-      <button class="rail-btn" data-view="missions" title="Misiones y Flujo DAG" aria-label="Misiones y Flujo DAG">
+      <button class="rail-btn" data-view="missions" title="Fábricas & Centro de Mando" aria-label="Fábricas y Órdenes">
         <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.5 8l4.2 8M17.5 8l-4.2 8"/></svg>
       </button>
       <button class="rail-btn" data-view="governance" title="Gobernanza y Auditoría" aria-label="Gobernanza y Auditoría">
         <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
       </button>
+      <button class="rail-btn" data-view="settings" title="Configuración del Edificio" aria-label="Configuración">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </nav>
     <div class="rail-spacer"></div>
     <div class="rail-bottom">
-      <button class="rail-btn" id="helpBtn" title="Acerca de RAI HQ V20" aria-label="Acerca de RAI HQ">
+      <button class="rail-btn" id="helpBtn" title="Acerca del Edificio Empresarial" aria-label="Acerca del Edificio">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.6 1.7c-1.2 1.1-2.1 1.5-2.1 3M12 17.5h.01"/></svg>
       </button>
       <div class="rail-avatar" title="RAI Workspace">RAI</div>
@@ -44,56 +47,56 @@
   <main class="main">
     <header class="topbar">
       <div class="crumbs">
-        <span>RAI AGENCY</span>
+        <span id="brandCrumb">EDIFICIO EMPRESARIAL RAI AGENCY</span>
         <span class="crumb-sep">/</span>
-        <strong id="crumbCurrent">VIRTUAL OPERATIONS CAMPUS</strong>
+        <strong id="crumbCurrent">TORRE DE OPERACIONES 3D</strong>
       </div>
       <div class="top-actions">
-        <button class="cmd-trigger" id="cmdOpenBtn" title="Buscar agente, piso o vista">
+        <button class="cmd-trigger" id="cmdOpenBtn" title="Buscar agente, piso o fábrica">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <span>Buscar…</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <span class="env-pill"><i></i> DEMO · SIN RUNTIME</span>
-        <button class="icon-btn" id="helpTop" title="Información del prototipo" aria-label="Información">
+        <span class="env-pill"><i></i> DEMO · CONTRATOS v1.0</span>
+        <button class="icon-btn" id="helpTop" title="Información del sistema" aria-label="Información">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.6 1.6c-1.2 1.1-2.1 1.5-2.1 3M12 17.5h.01"/></svg>
         </button>
       </div>
     </header>
 
     <div class="page">
-      <!-- VIEW 1: CAMPUS 3D -->
+      <!-- VIEW 1: EDIFICIO 3D -->
       <section class="view-panel active" id="view-campus">
         <div class="hero-bar">
           <div>
-            <div class="eyebrow">01 / Sede Operativa Multiagente</div>
-            <h1>La sede virtual de <span>RAI Agency.</span></h1>
-            <p class="hero-sub">Campus 3D de 4 pisos y 9 departamentos para supervisar equipos, flujos de colaboración y límites operativos.</p>
+            <div class="eyebrow">01 / Centro de Mando Empresarial</div>
+            <h1 id="heroTitle">Edificio Empresarial <span>RAI AGENCY.</span></h1>
+            <p class="hero-sub">Torre de 5 pisos (Estructura + Web Factory + Media Factory) conectada al Data Center y lista para escalar.</p>
           </div>
         </div>
 
-        <section class="metrics" aria-label="Indicadores del entorno">
-          <div class="metric spotlight-card" style="--icon-bg:rgba(214,177,89,.13);--icon-color:var(--gold-400)">
+        <section class="metrics" aria-label="Indicadores del edificio">
+          <div class="metric spotlight-card" style="--icon-bg:rgba(221,170,83,.15);--icon-color:var(--gold-400)">
             <div class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 2.8-5 6.5-5s5.9 1.6 6.5 5M17 8a3 3 0 1 0 0 .1M17 15c2.6.4 4.1 2 4.5 5"/></svg></div>
-            <div><div class="metric-label">Unidades de agente</div><div class="metric-value tabular">36 <small>registradas</small></div></div>
+            <div><div class="metric-label">Agentes & Directores</div><div class="metric-value tabular" id="metricAgents">44 <small>en torre</small></div></div>
           </div>
-          <div class="metric spotlight-card" style="--icon-bg:rgba(169,146,232,.14);--icon-color:var(--purple-400)">
+          <div class="metric spotlight-card" style="--icon-bg:rgba(171,117,229,.16);--icon-color:var(--purple-400)">
             <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M12 9h.01M16 9h.01"/></svg></div>
-            <div><div class="metric-label">Departamentos</div><div class="metric-value tabular">09 <small>especialidades</small></div></div>
+            <div><div class="metric-label">Fábricas & Áreas</div><div class="metric-value tabular" id="metricFactories">03 <small>unidades raíz</small></div></div>
           </div>
-          <div class="metric spotlight-card" style="--icon-bg:rgba(99,205,208,.13);--icon-color:var(--cyan-400)">
+          <div class="metric spotlight-card" style="--icon-bg:rgba(51,90,212,.18);--icon-color:var(--blue-400)">
             <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V4h12v16M9 8h6M9 12h6M9 16h6"/></svg></div>
-            <div><div class="metric-label">Pisos del campus</div><div class="metric-value tabular">04 <small>pisos</small></div></div>
+            <div><div class="metric-label">Niveles activos</div><div class="metric-value tabular">05 <small>pisos + Data Center</small></div></div>
           </div>
-          <div class="metric spotlight-card" style="--icon-bg:rgba(95,209,159,.13);--icon-color:var(--green-400)">
+          <div class="metric spotlight-card" style="--icon-bg:rgba(92,224,168,.15);--icon-color:var(--green-400)">
             <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 17.5 9 12l3 2.5L20 6"/><path d="M15 6h5v5"/></svg></div>
-            <div><div class="metric-label">Procesos en demo</div><div class="metric-value tabular" id="metricRunning">07 <small>activos</small></div></div>
+            <div><div class="metric-label">Procesos en demo</div><div class="metric-value tabular" id="metricRunning">09 <small>activos</small></div></div>
           </div>
         </section>
 
         <section class="workbench">
           <aside class="panel floor-panel">
-            <div class="panel-head"><h2>Edificio</h2><small>04 PISOS</small></div>
+            <div class="panel-head"><h2>Ascensor</h2><small>05 PISOS</small></div>
             <div class="floor-list" id="floorList"></div>
             <div class="floor-footer">
               <div class="legend-title">ESTADOS VISUALES</div>
@@ -108,7 +111,7 @@
             <div class="stage-head">
               <div class="stage-title">
                 <div class="stage-title-mark"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></div>
-                <div><h2>Campus 3D · Vista inmersiva</h2><p id="stageSubtitle">Edificio completo · foco en piso 04</p></div>
+                <div><h2>Edificio Empresarial · Vista 3D</h2><p id="stageSubtitle">Edificio completo · foco en piso 04</p></div>
               </div>
               <div class="stage-tools">
                 <button class="tool-btn active" id="overviewBtn" title="Ver edificio completo"><svg viewBox="0 0 24 24"><path d="M3 9 12 3l9 6v11H3zM8 20v-7h8v7"/></svg><span class="tool-label">General</span></button>
@@ -122,32 +125,32 @@
             </div>
 
             <div class="scene-wrap" id="sceneWrap">
-              <canvas id="raiScene" aria-label="Edificio 3D interactivo de RAI Agency"></canvas>
+              <canvas id="raiScene" aria-label="Edificio Empresarial RAI AGENCY 3D"></canvas>
               <div id="fallback">
                 <div class="fallback-card">
                   <h3>Vista 3D no disponible</h3>
-                  <p>El motor 3D necesita WebGL y Three.js para renderizar el campus. Recarga en Chrome o Edge con aceleración por hardware.</p>
+                  <p>El motor 3D necesita WebGL y Three.js. Recarga en Chrome o Edge con aceleración por hardware.</p>
                 </div>
               </div>
               <div class="scene-hud hud-top-left">
-                <div class="hud-kicker">RAI AGENCY / HQ CAMPUS</div>
+                <div class="hud-kicker">EDIFICIO EMPRESARIAL RAI AGENCY</div>
                 <div class="hud-name" id="hudFloorName">Edificio completo</div>
-                <div class="hud-sub" id="hudFloorSub">Arquitectura · equipos · movimiento</div>
+                <div class="hud-sub" id="hudFloorSub">Torre 5 pisos · Data Center · Ascensor</div>
               </div>
               <div class="scene-hud hud-top-right">
                 <div class="hud-tag"><i class="mini-dot"></i> SIMULACIÓN VISUAL</div>
-                <div class="hud-tag gold tabular" id="hudAgentCount">36 UNIDADES EN ESCENA</div>
+                <div class="hud-tag gold tabular" id="hudAgentCount">44 UNIDADES EN ESCENA</div>
               </div>
               <div class="scene-hud hud-bottom-left">
-                <div class="floor-focus-chip"><b id="hudFloorCode">HQ / P04</b><span id="hudFloorCaption">DIRECCIÓN · NÚCLEO IA · AUDITORÍA</span></div>
+                <div class="floor-focus-chip"><b id="hudFloorCode">TORRE / P04</b><span id="hudFloorCaption">PISO 04 · FÁBRICA WEB</span></div>
               </div>
               <div class="scene-hud hud-bottom-right">
-                <div class="scene-hint"><kbd>ARRASTRAR</kbd> orbitar · <kbd>RUEDA</kbd> zoom · <kbd>CLICK</kbd> agente</div>
+                <div class="scene-hint"><kbd>ARRASTRAR</kbd> 360° · <kbd>RUEDA</kbd> zoom · <kbd>1–5</kbd> ascensor</div>
               </div>
             </div>
 
             <div class="stage-foot">
-              <span id="viewStatus">Inicializando campus 3D y avatares…</span>
+              <span id="viewStatus">Inicializando torre 3D y Data Center…</span>
               <div class="stage-foot-right">
                 <span class="foot-stat"><i></i><strong class="tabular" id="movingCount">09</strong> en movimiento</span>
                 <span class="tabular"><strong id="fpsReadout">--</strong> FPS</span>
@@ -173,31 +176,31 @@
 
         <section class="bottom-grid">
           <div class="bottom-panel">
-            <div class="bottom-head"><h3>RED DE COLABORACIÓN</h3><span>FLUJO DE REFERENCIA · SIMULADO</span></div>
+            <div class="bottom-head"><h3>ARQUITECTURA DE FÁBRICAS</h3><span>MODO CENTRAL & DIRECTO</span></div>
             <div class="collab-flow">
-              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--gold-400)">CORE</div><b>Núcleo IA</b><small>Orquestación</small></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--gold-400)">DIR</div><b>Central</b><small>Pisos 1–3</small></div>
               <div class="flow-arrow"></div>
-              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--purple-400)">MKT</div><b>Marketing</b><small>Adquisición</small></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--blue-400)">WEB</div><b>Web Factory</b><small>Piso 04</small></div>
               <div class="flow-arrow"></div>
-              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--blue-400)">DEV</div><b>Desarrollo</b><small>Construcción</small></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--purple-400)">MEDIA</div><b>Media Factory</b><small>Piso 05</small></div>
               <div class="flow-arrow"></div>
-              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--green-400)">AUD</div><b>Auditoría</b><small>Verificación</small></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--green-400)">DATA</div><b>Data Center</b><small>Cluster IA</small></div>
             </div>
           </div>
           <div class="bottom-panel">
-            <div class="bottom-head"><h3>REGISTRO DE ACTIVIDAD</h3><span>EVENTOS DE DEMOSTRACIÓN</span></div>
+            <div class="bottom-head"><h3>REGISTRO DE ACTIVIDAD</h3><span>EVENTOS Y ÓRDENES</span></div>
             <div class="event-list" id="eventList"></div>
           </div>
         </section>
       </section>
 
-      <!-- VIEW 2: DIRECTORY OF 36 AGENTS -->
+      <!-- VIEW 2: DIRECTORY -->
       <section class="view-panel" id="view-agents">
         <div class="hero-bar">
           <div>
             <div class="eyebrow">02 / Directorio Operativo</div>
-            <h1>Los <span>36 agentes</span> del campus.</h1>
-            <p class="hero-sub">Filtra por departamento o estado y salta directo a su estación en el Campus 3D.</p>
+            <h1>Agentes y <span>Directores de Fábrica.</span></h1>
+            <p class="hero-sub">Filtra por departamento o fábrica (Pisos 1–5) y salta directo al ascensor 3D.</p>
           </div>
         </div>
         <div class="toolbar-row">
@@ -210,28 +213,132 @@
         <div class="directory-grid" id="directoryGrid"></div>
       </section>
 
-      <!-- VIEW 3: MISSIONS & DAG -->
+      <!-- VIEW 3: FACTORIES & COMMAND CENTER -->
       <section class="view-panel" id="view-missions">
         <div class="hero-bar">
           <div>
-            <div class="eyebrow">03 / Misión Piloto (Simulada)</div>
-            <h1>Flujo DAG y <span>compuertas humanas.</span></h1>
-            <p class="hero-sub">Secuencia de tareas de referencia con trazabilidad por agente, costo estimado y aprobación humana obligatoria.</p>
+            <div class="eyebrow">03 / Fábricas & Centro de Mando (SDD 00)</div>
+            <h1>Órdenes centrales y <span>fábricas por piso.</span></h1>
+            <p class="hero-sub">Envía una orden estructurada (contrato v1.0) en modalidad Central o Directa sin duplicar ejecuciones.</p>
           </div>
         </div>
+
+        <div class="settings-grid">
+          <form class="panel settings-card" id="orderForm">
+            <div class="panel-head"><h2>Emitir orden de producción</h2><small>CONTRATO v1.0</small></div>
+            <div class="settings-body">
+              <div class="form-row">
+                <label class="form-field"><span>Modalidad / Destino</span>
+                  <select id="orderTarget">
+                    <option value="DIR-01">Central (DIR-01 coordina Pisos 1–5)</option>
+                    <option value="WEB-DIR-01">Directa · Piso 4 (RAI Web Factory)</option>
+                    <option value="MEDIA-DIR-01">Directa · Piso 5 (RAI Media Factory)</option>
+                  </select>
+                </label>
+                <label class="form-field"><span>Prioridad</span>
+                  <select id="orderPriority">
+                    <option value="ALTA">Alta</option>
+                    <option value="MEDIA" selected>Media</option>
+                    <option value="BAJA">Baja</option>
+                  </select>
+                </label>
+              </div>
+              <label class="form-field"><span>Objetivo de la orden</span>
+                <input type="text" id="orderObjective" required placeholder="Ej: Crear landing de campaña + 3 reels de lanzamiento">
+              </label>
+              <label class="form-field"><span>Criterio de aceptación</span>
+                <input type="text" id="orderCriteria" placeholder="Ej: Paleta RAI ORBIT 2.0, revisión QA antes de publicar">
+              </label>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+                <button type="submit" class="action-btn primary" style="flex:0 0 auto;padding:0 18px">Enviar orden al Director ↗</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="panel settings-card">
+            <div class="panel-head"><h2>Fábricas conectadas</h2><small id="factoryCountBadge">03 REGISTRADAS</small></div>
+            <div class="settings-body" id="factoriesList"></div>
+          </div>
+        </div>
+
         <div class="dag-grid" id="dagGrid"></div>
       </section>
 
-      <!-- VIEW 4: GOVERNANCE & AUDIT -->
+      <!-- VIEW 4: GOVERNANCE -->
       <section class="view-panel" id="view-governance">
         <div class="hero-bar">
           <div>
             <div class="eyebrow">04 / Gobernanza y Seguridad</div>
             <h1>Escala de autonomía <span>L0–L4</span>.</h1>
-            <p class="hero-sub">Reglas de operación, límites de gasto y estado de conexión de los servicios del sistema.</p>
+            <p class="hero-sub">Contratos por servicio, compuerta humana obligatoria y aislamiento del CRM.</p>
           </div>
         </div>
         <div class="gov-grid" id="govGrid"></div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS MODULE -->
+      <section class="view-panel" id="view-settings">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">05 / Módulo de Configuraciones</div>
+            <h1>Parámetros del <span>Edificio Empresarial.</span></h1>
+            <p class="hero-sub">Configura reglas de seguridad, registra nuevas fábricas (Piso 6+), rutas locales y rendimiento 3D. Se guarda localmente.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel settings-card">
+            <div class="panel-head"><h2>Identidad y Seguridad</h2><small>POLÍTICAS</small></div>
+            <div class="settings-body">
+              <label class="form-field"><span>Nombre del Edificio</span>
+                <input type="text" id="cfgBuildingName">
+              </label>
+              <label class="form-field"><span>Tope diario DEMO/LOCAL (USD)</span>
+                <input type="number" id="cfgBudgetCap" min="1" max="1000">
+              </label>
+              <label class="toggle-row"><span>Compuerta de aprobación humana obligatoria</span><input type="checkbox" id="cfgHumanGate"></label>
+              <label class="toggle-row"><span>Bloquear publicación y gasto externo automático</span><input type="checkbox" id="cfgBlockExternal"></label>
+              <label class="toggle-row"><span>Evitar órdenes duplicadas entre directores</span><input type="checkbox" id="cfgDeduplicate"></label>
+            </div>
+          </div>
+
+          <div class="panel settings-card">
+            <div class="panel-head"><h2>Motor 3D y Visualización</h2><small>RENDIMIENTO</small></div>
+            <div class="settings-body">
+              <label class="form-field"><span>Perfil gráfico 3D</span>
+                <select id="cfgQualityMode">
+                  <option value="performance">Rendimiento (60 FPS · pixelRatio 1x)</option>
+                  <option value="high">Alta Nitidez (pixelRatio hasta 1.5x)</option>
+                </select>
+              </label>
+              <label class="toggle-row"><span>Mostrar etiquetas 3D sobre avatares</span><input type="checkbox" id="cfgLabels3d"></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button type="button" class="action-btn primary" id="cfgSaveBtn">Guardar configuración</button>
+                <button type="button" class="action-btn" id="cfgExportBtn">Exportar JSON</button>
+                <button type="button" class="action-btn" id="cfgResetBtn">Restablecer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="panel settings-card" id="addFactoryForm">
+          <div class="panel-head"><h2>Laboratorio de Fábricas · Registrar Piso 6+</h2><small>CONTRATO COMÚN</small></div>
+          <div class="settings-body">
+            <div class="form-row">
+              <label class="form-field"><span>ID de Fábrica</span><input type="text" id="newFacId" required placeholder="ej: rai-ads-factory"></label>
+              <label class="form-field"><span>Nombre</span><input type="text" id="newFacName" required placeholder="ej: RAI Ads Factory"></label>
+              <label class="form-field"><span>Piso asignado</span><input type="number" id="newFacFloor" min="6" max="20" value="6" required></label>
+            </div>
+            <div class="form-row">
+              <label class="form-field"><span>Director / Orquestador</span><input type="text" id="newFacDirector" required placeholder="ej: ADS-DIR-01"></label>
+              <label class="form-field"><span>Ruta local (carpeta)</span><input type="text" id="newFacPath" placeholder="ej: ../RAI Ads Factory"></label>
+              <label class="form-field"><span>URL de interfaz</span><input type="text" id="newFacUrl" placeholder="ej: http://127.0.0.1:5184/"></label>
+            </div>
+            <div style="display:flex;justify-content:flex-end">
+              <button type="submit" class="action-btn primary" style="flex:0 0 auto;padding:0 18px">+ Registrar fábrica en el edificio</button>
+            </div>
+          </div>
+        </form>
       </section>
     </div>
   </main>
@@ -243,13 +350,13 @@
 <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="aboutTitle">RAI HQ · V20 Studio</h2>
+      <h2 id="aboutTitle">Edificio Empresarial RAI AGENCY</h2>
       <button class="modal-close" id="modalClose" aria-label="Cerrar">✕</button>
     </div>
-    <p>Interfaz de operación multiagente con campus 3D de cuatro pisos, cámara amortiguada, directorio de 36 agentes, flujo DAG y panel de gobernanza.</p>
-    <div class="modal-step"><span class="step-num">01</span><div><b>Campus 3D interactivo</b><small>Navega por piso, aísla niveles y haz clic sobre cualquier avatar para inspeccionar su rol y límites.</small></div></div>
-    <div class="modal-step"><span class="step-num">02</span><div><b>Atajos rápidos</b><small>Usa <kbd>Ctrl+K</kbd> para buscar cualquier agente, teclas <kbd>1–4</kbd> para enfocar pisos y <kbd>Espacio</kbd> para pausar.</small></div></div>
-    <div class="modal-step"><span class="step-num">03</span><div><b>Entorno DEMO</b><small>Los estados y métricas son ilustrativos. La ejecución real requiere conectar el runtime y el CRM vía contratos.</small></div></div>
+    <p>Centro de mando empresarial 3D de 5 pisos con ascensor interactivo, Data Center anexo, contratos de fábrica y módulo de configuraciones.</p>
+    <div class="modal-step"><span class="step-num">01</span><div><b>Pisos 1–3 · Estructura Empresarial</b><small>Atención, Marketing, Comercial, Dirección, Ingeniería, Núcleo IA y Auditoría.</small></div></div>
+    <div class="modal-step"><span class="step-num">02</span><div><b>Pisos 4 & 5 · Fábricas Especializadas</b><small>Piso 4: RAI Web Factory · Piso 5: RAI Media Factory (10 agentes). Piso 6+: expansión por contrato.</small></div></div>
+    <div class="modal-step"><span class="step-num">03</span><div><b>Atajos rápidos</b><small><kbd>Ctrl+K</kbd> para buscar, teclas <kbd>1–5</kbd> para mover el ascensor de piso y <kbd>Espacio</kbd> para pausar.</small></div></div>
     <div class="modal-actions"><button class="action-btn primary" id="modalOk">Entendido</button></div>
   </div>
 </div>
@@ -258,12 +365,12 @@
 <div class="modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="cmdTitle">Ir a agente, piso o vista</h2>
+      <h2 id="cmdTitle">Ir a agente, piso o fábrica</h2>
       <button class="modal-close" id="cmdClose" aria-label="Cerrar">✕</button>
     </div>
     <div class="search-box" style="max-width:100%;margin-top:12px">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="cmdInput" placeholder="Escribe un ID (CORE-01), piso (Piso 4) o departamento…" aria-label="Comando rápido">
+      <input type="search" id="cmdInput" placeholder="Escribe un ID (CORE-01, WEB-DIR-01), piso (Piso 5) o fábrica…" aria-label="Comando rápido">
     </div>
     <div class="cmd-list" id="cmdList"></div>
   </div>

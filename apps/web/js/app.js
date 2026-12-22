@@ -1,0 +1,408 @@
+/* ==========================================================================
+   RAI HQ V20 · Application Controller & Interactive Views
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const { DEPTS, FLOOR_META, agents, feedItems, missionTasks, governanceCards } = window.RAI_DATA;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let selectedFloor = 4;
+  let selectedAgent = 'CORE-01';
+  let isolateFloor = false;
+  let currentView = 'campus';
+  let dirFilter = 'ALL';
+  let dirQuery = '';
+  let toastTimer = 0;
+
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  function statusText(a) {
+    if (a.state === 'RUNNING') return 'Ejecutando';
+    if (a.state === 'WAITING_APPROVAL') return 'Requiere aprobación';
+    if (a.moving) return 'En desplazamiento';
+    return 'Disponible';
+  }
+
+  function statusColor(a) {
+    if (a.state === 'RUNNING') return '#5fd19f';
+    if (a.state === 'WAITING_APPROVAL') return '#eeaa6b';
+    if (a.moving) return '#7cb9f0';
+    return '#758399';
+  }
+
+  function floorAgentCount(f) {
+    return agents.filter(a => DEPTS[a.dept].floor === f).length;
+  }
+
+  function switchView(view) {
+    currentView = view;
+    $$('.rail-btn[data-view]').forEach(btn => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    $$('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + view));
+
+    const crumbs = {
+      campus: 'VIRTUAL OPERATIONS CAMPUS',
+      agents: 'DIRECTORIO DE 36 AGENTES',
+      missions: 'MISIONES Y FLUJO DAG',
+      governance: 'GOBERNANZA Y AUDITORÍA'
+    };
+    $('#crumbCurrent').textContent = crumbs[view] || 'RAI HQ';
+
+    if (view === 'campus') setTimeout(() => window.RAI_SCENE.resize(), 40);
+  }
+
+  function renderFloors() {
+    $('#floorList').innerHTML = [4, 3, 2, 1].map(f => {
+      const m = FLOOR_META[f];
+      const n = floorAgentCount(f);
+      const running = agents.filter(a => DEPTS[a.dept].floor === f && a.state === 'RUNNING').length;
+      const roomsText = m.rooms.map(c => c === 'LAB' ? 'Colaboración' : c === 'STUDIO' ? 'Estudio' : c === 'LOUNGE' ? 'Lounge' : DEPTS[c].name).join(' · ');
+      return `
+        <button class="floor-btn ${f === selectedFloor ? 'active' : ''}" data-floor="${f}" style="--floor-color:${m.color}">
+          <div class="floor-top">
+            <span class="floor-num">PISO 0${f}</span>
+            <span class="floor-agents tabular">${String(n).padStart(2, '0')} AG.</span>
+          </div>
+          <div class="floor-name">${m.name}</div>
+          <div class="floor-depts">${roomsText}</div>
+          <div class="floor-bottom">
+            <span class="floor-bars"><i></i><i></i><i></i></span>
+            <span class="floor-activity tabular">${running} ${running === 1 ? 'activo' : 'activos'}</span>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  function renderInspector() {
+    const a = agents.find(x => x.id === selectedAgent) || agents[0];
+    const d = DEPTS[a.dept];
+    const initials = a.name.split(' ').filter(x => x.length > 2).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    const color = statusColor(a);
+
+    $('#agentCard').innerHTML = `
+      <div class="agent-id-row">
+        <div class="agent-avatar-ui">${initials}</div>
+        <div>
+          <div class="agent-name">${esc(a.name)}</div>
+          <div class="agent-meta">${a.id} · ${d.name.toUpperCase()} · ${a.level}</div>
+        </div>
+      </div>
+      <div class="state-chip" style="color:${color};border:1px solid ${color}40;background:${color}16">
+        <i></i>${statusText(a)} · DEMO
+      </div>
+      <p class="agent-description">${esc(a.role)}.</p>
+      <div class="detail-pairs">
+        <div class="detail-pair"><small>UBICACIÓN</small><b>Piso 0${d.floor} · ${d.name}</b></div>
+        <div class="detail-pair"><small>TIPO</small><b>${a.id.startsWith('CORE') ? 'Servicio núcleo' : 'Agente especialista'}</b></div>
+        <div class="detail-pair"><small>AUTONOMÍA</small><b>Nivel ${a.level}</b></div>
+        <div class="detail-pair"><small>RUNTIME</small><b>No conectado</b></div>
+      </div>`;
+
+    const pct = a.state === 'RUNNING' ? a.progress : a.state === 'WAITING_APPROVAL' ? 100 : a.moving ? 35 : 0;
+    const barBg = a.state === 'WAITING_APPROVAL'
+      ? 'linear-gradient(90deg,#d18a56,#f0c08b)'
+      : 'linear-gradient(90deg,#b89143,#e8c97a)';
+
+    $('#agentTask').innerHTML = `
+      <div class="section-mini-title"><span>Actividad asignada</span><small class="tabular">${pct}%</small></div>
+      <div class="task-title">${esc(a.task)}</div>
+      <div class="progress-line"><i style="width:${pct}%;background:${barBg}"></i></div>
+      <div class="permission-box">Límite operativo: ${esc(a.limit)}.</div>`;
+
+    const team = agents.filter(x => x.dept === a.dept);
+    $('#teamCount').textContent = String(team.length).padStart(2, '0') + ' AGENTES';
+    $('#teamList').innerHTML = team.map(x =>
+      `<button class="team-agent ${x.id === a.id ? 'selected' : ''}" data-agent="${x.id}" title="${esc(x.name)}">${x.id}</button>`
+    ).join('');
+  }
+
+  function renderFeed() {
+    $('#eventList').innerHTML = feedItems.map(f => `
+      <div class="event">
+        <div class="event-icon ${f.tone}">${f.icon}</div>
+        <div><b>${f.agent}</b><p>${f.msg}</p></div>
+        <time class="tabular">${f.time}</time>
+      </div>`).join('');
+  }
+
+  function updateHud() {
+    const f = selectedFloor;
+    const m = FLOOR_META[f];
+    $('#hudFloorName').textContent = isolateFloor ? `Piso 0${f} · ${m.name}` : 'Edificio completo';
+    $('#hudFloorSub').textContent = isolateFloor ? m.sub : 'Arquitectura · equipos · movimiento';
+    $('#hudFloorCode').textContent = `HQ / P0${f}`;
+    $('#hudFloorCaption').textContent = m.caption;
+    $('#stageSubtitle').textContent = isolateFloor ? `Vista aislada · piso 0${f}` : `Edificio completo · foco en piso 0${f}`;
+  }
+
+  function selectAgent(id, focus = true) {
+    const a = agents.find(x => x.id === id);
+    if (!a) return;
+    selectedAgent = id;
+    selectedFloor = DEPTS[a.dept].floor;
+    window.RAI_SCENE.setSelection(selectedAgent, selectedFloor);
+    renderFloors();
+    renderInspector();
+    updateHud();
+    if (focus && window.RAI_SCENE.isReady()) window.RAI_SCENE.focusAgent(id);
+  }
+
+  function setFloor(f, focus = true) {
+    selectedFloor = Number(f);
+    const a = agents.find(x => DEPTS[x.dept].floor === selectedFloor);
+    if (a) selectedAgent = a.id;
+    window.RAI_SCENE.setSelection(selectedAgent, selectedFloor);
+    renderFloors();
+    renderInspector();
+    updateHud();
+    if (focus && window.RAI_SCENE.isReady()) window.RAI_SCENE.focusFloor(selectedFloor);
+  }
+
+  function setIsolate(value) {
+    isolateFloor = window.RAI_SCENE.setIsolate(value, selectedFloor);
+    $('#overviewBtn').classList.toggle('active', !isolateFloor);
+    $('#floorFocusBtn').classList.toggle('active', isolateFloor);
+    updateHud();
+    toast(isolateFloor ? `Mostrando únicamente el piso 0${selectedFloor}` : 'Edificio completo restaurado');
+  }
+
+  // Directory View
+  function renderDirectory() {
+    const depts = ['ALL', ...Object.keys(DEPTS)];
+    $('#agentFilterPills').innerHTML = depts.map(d =>
+      `<button class="pill-btn ${dirFilter === d ? 'active' : ''}" data-dept="${d}">${d === 'ALL' ? 'Todos (36)' : d}</button>`
+    ).join('');
+
+    const q = dirQuery.trim().toLowerCase();
+    const list = agents.filter(a => {
+      if (dirFilter !== 'ALL' && a.dept !== dirFilter) return false;
+      if (!q) return true;
+      return a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q);
+    });
+
+    $('#directoryGrid').innerHTML = list.map(a => {
+      const d = DEPTS[a.dept];
+      const color = statusColor(a);
+      return `
+        <article class="agent-tile spotlight-card">
+          <div class="agent-id-row">
+            <div class="agent-avatar-ui" style="width:40px;height:40px;font-size:12px">${a.dept}</div>
+            <div>
+              <div class="agent-name">${esc(a.name)}</div>
+              <div class="agent-meta">${a.id} · Piso 0${d.floor} · ${a.level}</div>
+            </div>
+          </div>
+          <div class="state-chip" style="margin-top:4px;color:${color};border:1px solid ${color}40;background:${color}16"><i></i>${statusText(a)}</div>
+          <p class="agent-description" style="margin-top:2px">${esc(a.role)}.</p>
+          <div class="tile-foot">
+            <small style="color:var(--ink-muted);font-size:11px">${esc(a.limit)}</small>
+            <button class="team-agent selected" data-jump-agent="${a.id}">Ver en 3D ↗</button>
+          </div>
+        </article>`;
+    }).join('') || `<p style="color:var(--ink-muted)">No hay agentes que coincidan con "${esc(dirQuery)}".</p>`;
+  }
+
+  // Missions View
+  function renderMissions() {
+    $('#dagGrid').innerHTML = missionTasks.map(t => `
+      <article class="dag-card ${t.gate ? 'gate' : ''}">
+        <div class="floor-top">
+          <span class="floor-num">${t.id} · ${t.agent}</span>
+          <span class="floor-agents">${t.status}</span>
+        </div>
+        <div class="floor-name" style="margin-top:2px">${esc(t.title)}</div>
+        <div class="floor-depts">${esc(t.note)}</div>
+        <div class="tile-foot" style="margin-top:8px">
+          <span style="font-size:11px;color:${t.gate ? 'var(--orange-400)' : 'var(--ink-muted)'}">${t.gate ? 'Compuerta humana' : 'Tarea simulada'}</span>
+          <button class="team-agent" data-jump-agent="${t.agent}">Inspeccionar</button>
+        </div>
+      </article>`).join('');
+  }
+
+  // Governance View
+  function renderGovernance() {
+    $('#govGrid').innerHTML = governanceCards.map(c => `
+      <article class="dag-card">
+        <div class="floor-top">
+          <span class="floor-num">${esc(c.level)}</span>
+          <span class="floor-agents">${esc(c.badge)}</span>
+        </div>
+        <div class="floor-name" style="margin-top:4px">${esc(c.title)}</div>
+        <p class="agent-description" style="margin-top:4px">${esc(c.desc)}</p>
+      </article>`).join('');
+  }
+
+  // Command Palette
+  function renderCmdList(query = '') {
+    const q = query.trim().toLowerCase();
+    const items = [];
+    [4, 3, 2, 1].forEach(f => {
+      const m = FLOOR_META[f];
+      if (!q || `piso ${f} ${m.name}`.toLowerCase().includes(q)) {
+        items.push({ type: 'floor', id: f, label: `Piso 0${f} · ${m.name}`, meta: 'ENFOCAR PISO' });
+      }
+    });
+    agents.forEach(a => {
+      if (!q || `${a.id} ${a.name} ${a.dept}`.toLowerCase().includes(q)) {
+        items.push({ type: 'agent', id: a.id, label: `${a.id} · ${a.name}`, meta: DEPTS[a.dept].name.toUpperCase() });
+      }
+    });
+    $('#cmdList').innerHTML = items.slice(0, 12).map(it => `
+      <button class="cmd-item" data-cmd-type="${it.type}" data-cmd-id="${it.id}">
+        <span>${esc(it.label)}</span>
+        <small style="font:700 11px var(--font-mono);color:var(--gold-400)">${it.meta}</small>
+      </button>`).join('') || `<p style="color:var(--ink-muted)">Sin coincidencias.</p>`;
+  }
+
+  function openModal(id) { $(id).classList.add('show'); }
+  function closeModal(id) { $(id).classList.remove('show'); }
+
+  // Event Wiring
+  $$('.rail-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  $('#brandBtn').addEventListener('click', () => switchView('campus'));
+
+  $('#floorList').addEventListener('click', e => {
+    const b = e.target.closest('[data-floor]');
+    if (!b) return;
+    setFloor(b.dataset.floor, true);
+    if (isolateFloor) setIsolate(true);
+  });
+
+  $('#teamList').addEventListener('click', e => {
+    const b = e.target.closest('[data-agent]');
+    if (b) selectAgent(b.dataset.agent, true);
+  });
+
+  $('#overviewBtn').addEventListener('click', () => setIsolate(false));
+  $('#floorFocusBtn').addEventListener('click', () => setIsolate(!isolateFloor));
+  $('#labelsBtn').addEventListener('click', () => {
+    const on = window.RAI_SCENE.toggleLabels();
+    $('#labelsBtn').classList.toggle('active', on);
+    toast(on ? 'Etiquetas 3D activadas' : 'Etiquetas 3D ocultas');
+  });
+  $('#flowsBtn').addEventListener('click', () => {
+    const on = window.RAI_SCENE.toggleFlows();
+    $('#flowsBtn').classList.toggle('active', on);
+    toast(on ? 'Flujos visuales activados' : 'Flujos visuales ocultos');
+  });
+  $('#rotateBtn').addEventListener('click', () => {
+    const on = window.RAI_SCENE.toggleRotate();
+    $('#rotateBtn').classList.toggle('active', on);
+    toast(on ? 'Rotación automática activada' : 'Rotación automática detenida');
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    isolateFloor = window.RAI_SCENE.setIsolate(false, selectedFloor);
+    $('#overviewBtn').classList.add('active');
+    $('#floorFocusBtn').classList.remove('active');
+    updateHud();
+    toast('Cámara restablecida');
+  });
+  $('#pauseBtn').addEventListener('click', () => {
+    const p = window.RAI_SCENE.togglePause();
+    $('#pauseBtn').textContent = p ? 'Reanudar ▶' : 'Pausar Ⅱ';
+    toast(p ? 'Escena pausada' : 'Escena reanudada');
+  });
+
+  $('#agentFocusBtn').addEventListener('click', () => { if (window.RAI_SCENE.isReady()) window.RAI_SCENE.focusAgent(selectedAgent); });
+  $('#teamFocusBtn').addEventListener('click', () => setIsolate(true));
+
+  // Directory & Missions jump-to-3D delegation
+  document.addEventListener('click', e => {
+    const jump = e.target.closest('[data-jump-agent]');
+    if (jump) {
+      switchView('campus');
+      selectAgent(jump.dataset.jumpAgent, true);
+    }
+  });
+
+  $('#agentFilterPills').addEventListener('click', e => {
+    const b = e.target.closest('[data-dept]');
+    if (!b) return;
+    dirFilter = b.dataset.dept;
+    renderDirectory();
+  });
+  $('#agentSearchInput').addEventListener('input', e => {
+    dirQuery = e.target.value;
+    renderDirectory();
+  });
+
+  // Modals & Command Palette
+  $('#helpBtn').addEventListener('click', () => openModal('#aboutModal'));
+  $('#helpTop').addEventListener('click', () => openModal('#aboutModal'));
+  $('#modalClose').addEventListener('click', () => closeModal('#aboutModal'));
+  $('#modalOk').addEventListener('click', () => closeModal('#aboutModal'));
+  $('#aboutModal').addEventListener('click', e => { if (e.target.id === 'aboutModal') closeModal('#aboutModal'); });
+
+  $('#cmdOpenBtn').addEventListener('click', () => {
+    openModal('#cmdModal');
+    renderCmdList('');
+    setTimeout(() => $('#cmdInput').focus(), 40);
+  });
+  $('#cmdClose').addEventListener('click', () => closeModal('#cmdModal'));
+  $('#cmdModal').addEventListener('click', e => { if (e.target.id === 'cmdModal') closeModal('#cmdModal'); });
+  $('#cmdInput').addEventListener('input', e => renderCmdList(e.target.value));
+  $('#cmdList').addEventListener('click', e => {
+    const item = e.target.closest('[data-cmd-type]');
+    if (!item) return;
+    closeModal('#cmdModal');
+    switchView('campus');
+    if (item.dataset.cmdType === 'floor') setFloor(item.dataset.cmdId, true);
+    else selectAgent(item.dataset.cmdId, true);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('#cmdOpenBtn').click();
+      return;
+    }
+    if (e.key === 'Escape') {
+      closeModal('#aboutModal');
+      closeModal('#cmdModal');
+      return;
+    }
+    if (document.activeElement?.tagName === 'INPUT') return;
+    if (['1', '2', '3', '4'].includes(e.key) && currentView === 'campus') setFloor(e.key, true);
+    if (e.key === ' ' && currentView === 'campus') { e.preventDefault(); $('#pauseBtn').click(); }
+  });
+
+  // Pointer-reactive radial spotlight
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest('.spotlight-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+
+  // Initial Render
+  renderFloors();
+  renderInspector();
+  renderFeed();
+  renderDirectory();
+  renderMissions();
+  renderGovernance();
+  updateHud();
+  $('#metricRunning').innerHTML = String(agents.filter(a => a.state === 'RUNNING').length).padStart(2, '0') + ' <small>activos</small>';
+
+  window.RAI_SCENE.init({
+    onSelectAgent: id => selectAgent(id, true),
+    onStatus: msg => { $('#viewStatus').textContent = msg; },
+    onFps: fps => { $('#fpsReadout').textContent = String(fps); },
+    onMovingCount: n => { $('#movingCount').textContent = String(n).padStart(2, '0'); }
+  });
+})();

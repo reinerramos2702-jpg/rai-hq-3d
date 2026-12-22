@@ -1155,7 +1155,8 @@ button:focus-visible, input:focus-visible {
   display: block;
   height: 100%;
   border-radius: var(--r-pill);
-  transition: width var(--t-slow) var(--ease-out-expo);
+  transform-origin: left center;
+  transition: transform var(--t-slow) var(--ease-out-expo);
 }
 
 .permission-box {
@@ -1452,7 +1453,7 @@ button:focus-visible, input:focus-visible {
   color: var(--ink-secondary);
   font-size: var(--text-sm);
   font-weight: 600;
-  transition: all var(--t-fast) ease;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 
 .pill-btn.active {
@@ -1731,8 +1732,7 @@ button:focus-visible, input:focus-visible {
   padding: 10px 16px;
   border: 1px solid var(--gold-border);
   border-radius: var(--r-md);
-  background: var(--surface-glass-heavy);
-  backdrop-filter: blur(14px);
+  background: rgba(11, 16, 28, 0.94);
   color: var(--gold-400);
   font-size: var(--text-sm);
   font-weight: 600;

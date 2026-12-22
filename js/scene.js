@@ -1819,7 +1819,9 @@ window.RAI_SCENE = (() => {
       controls.panSpeed = 0.75;
       controls.addEventListener('start', () => { camGoal.active = false; isOrbiting = true; lastOrbitAt = performance.now(); });
       controls.addEventListener('end', () => { isOrbiting = false; lastOrbitAt = performance.now(); });
-      canvas.addEventListener('wheel', () => { lastOrbitAt = performance.now(); }, { passive: true });
+      const onWheelOrbit = () => { lastOrbitAt = performance.now(); };
+      canvas.addEventListener('wheel', onWheelOrbit, { passive: true });
+      canvas._onWheelOrbit = onWheelOrbit;
 
       clock = new THREE.Clock();
       buildEnvironment();
@@ -1839,7 +1841,6 @@ window.RAI_SCENE = (() => {
       callbacks.onStatus(`Torre 5 pisos activa · ${agents.length} unidades y Data Center`);
       callbacks.onMovingCount(agents.filter(a => a.moving).length);
       updateSelection();
-      renderer.shadowMap.needsUpdate = true;
       animate();
     } catch (err) {
       console.error(err);
@@ -1889,7 +1890,6 @@ window.RAI_SCENE = (() => {
         floorGroups[k].visible = !value || Number(k) === floor;
       });
       if (sceneReady) {
-        if (renderer) renderer.shadowMap.needsUpdate = true;
         if (value) focusFloor(floor);
         else resetCamera();
       }
@@ -1945,7 +1945,6 @@ window.RAI_SCENE = (() => {
         sunLight.intensity = isDusk ? 2.75 : 2.25;
         sunLight.position.set(isDusk ? -30 : -22, isDusk ? 18 : 30, isDusk ? 26 : 24);
       }
-      if (renderer) renderer.shadowMap.needsUpdate = true;
       if (hemiLight) {
         hemiLight.color.set(isDusk ? '#f5d2b8' : '#dbe8f5');
         hemiLight.intensity = isDusk ? 1.2 : 1.05;
@@ -1956,6 +1955,21 @@ window.RAI_SCENE = (() => {
       if (!renderer) return;
       renderer.setPixelRatio(mode === 'high' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
       resize();
+    },
+    destroy() {
+      if (raf) cancelAnimationFrame(raf);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      raf = 0;
+      resizeRaf = 0;
+      window.removeEventListener('resize', scheduleResize);
+      if (canvasEl) {
+        canvasEl.removeEventListener('click', pickAgent);
+        canvasEl.removeEventListener('dblclick', resetCamera);
+        if (canvasEl._onWheelOrbit) canvasEl.removeEventListener('wheel', canvasEl._onWheelOrbit);
+      }
+      if (controls) controls.dispose();
+      if (renderer) renderer.dispose();
+      sceneReady = false;
     },
     isReady: () => sceneReady
   };

@@ -455,7 +455,7 @@
     settings.deduplicateOrders = $('#cfgDeduplicate').checked;
     settings.qualityMode = $('#cfgQualityMode').value;
     settings.show3dLabels = $('#cfgLabels3d').checked;
-    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch {}
     window.RAI_SCENE.setQualityMode(settings.qualityMode);
     syncSettingsUI();
     toast('Configuración guardada localmente');
@@ -463,18 +463,22 @@
 
   $('#cfgExportBtn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify({ settings, factories }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = 'rai-edificio-config.json';
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('Configuración exportada en JSON');
   });
 
   $('#cfgResetBtn').addEventListener('click', () => {
     settings = { ...SETTINGS_DEFAULT };
     factories = [...FACTORIES_DEFAULT];
-    localStorage.removeItem(LS_SETTINGS);
-    localStorage.removeItem(LS_FACTORIES);
+    try {
+      localStorage.removeItem(LS_SETTINGS);
+      localStorage.removeItem(LS_FACTORIES);
+    } catch {}
     syncSettingsUI();
     renderFactories();
     toast('Valores por defecto restaurados');
@@ -487,6 +491,10 @@
     const floor = Number($('#newFacFloor').value);
     const director = $('#newFacDirector').value.trim();
     if (!id || !name || !director) return;
+    if (factories.some(f => f.factory_id === id)) {
+      toast(`Ya existe una fábrica con ID ${id}`);
+      return;
+    }
     factories.push({
       factory_id: id,
       floor,
@@ -498,7 +506,7 @@
       connection_status: 'DISCONNECTED',
       protocol_version: '1.0.0'
     });
-    localStorage.setItem(LS_FACTORIES, JSON.stringify(factories));
+    try { localStorage.setItem(LS_FACTORIES, JSON.stringify(factories)); } catch {}
     renderFactories();
     $('#addFactoryForm').reset();
     $('#newFacFloor').value = String(floor + 1);

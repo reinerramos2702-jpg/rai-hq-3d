@@ -71,7 +71,8 @@ window.RAI_SCENE = (() => {
   let fpsLast = performance.now();
   let lastOrbitAt = 0;
   let simTick = 0;
-  let activeOrbitPixelScale = 1;
+  let lastRenderMs = 0;
+  let lastSimMs = 0;
   const matCache = new Map();
   const avatarRingGeo = new THREE.TorusGeometry(0.43, 0.024, 6, 28);
   const avatarSelGeo = new THREE.TorusGeometry(0.55, 0.02, 5, 32);
@@ -1513,7 +1514,7 @@ window.RAI_SCENE = (() => {
     scene.fog = new THREE.FogExp2('#10091B', 0.0062);
 
     skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(125, 32, 20),
+      new THREE.SphereGeometry(125, 16, 10),
       new THREE.MeshBasicMaterial({ map: makeSkyTexture('night'), side: THREE.BackSide, depthWrite: false })
     );
     skyDome.userData.dynamic = true;
@@ -1644,14 +1645,8 @@ window.RAI_SCENE = (() => {
 
     const now = performance.now();
     const orbitActive = isOrbiting || camGoal.active || (now - lastOrbitAt < 320);
-    const targetScale = orbitActive ? 0.72 : 1;
-    if (renderer && targetScale !== activeOrbitPixelScale) {
-      activeOrbitPixelScale = targetScale;
-      renderer.setPixelRatio(targetScale);
-      const wrap = document.getElementById('sceneWrap');
-      if (wrap) renderer.setSize(Math.max(1, wrap.clientWidth), Math.max(1, wrap.clientHeight), false);
-    }
 
+    const simT0 = performance.now();
     if (!paused && !orbitActive) {
       simTick = (simTick + 1) & 1023;
       for (const a of agents) {
@@ -1677,7 +1672,9 @@ window.RAI_SCENE = (() => {
         } else {
           o.group.position.y = 0.05;
         }
-        o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
+        if (!o.walk && o.ring) {
+          o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
+        }
       }
       if (liftCar) {
         liftCar.position.y += (liftTargetY - liftCar.position.y) * Math.min(1, 5.5 * dt);
@@ -1717,9 +1714,14 @@ window.RAI_SCENE = (() => {
         p.mesh.position.set(x, p.y, p.z);
       }
     }
+    lastSimMs = +(performance.now() - simT0).toFixed(2);
 
     if (controls) controls.update();
-    if (renderer && scene && camera) renderer.render(scene, camera);
+    if (renderer && scene && camera) {
+      const t0 = performance.now();
+      renderer.render(scene, camera);
+      lastRenderMs = +(performance.now() - t0).toFixed(2);
+    }
 
     // Live FPS readout every 500ms
     fpsFrames++;
@@ -1760,8 +1762,7 @@ window.RAI_SCENE = (() => {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
       renderer.setPixelRatio(1);
       renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.16;
+      renderer.toneMapping = THREE.NoToneMapping;
       renderer.shadowMap.enabled = false;
       renderer.physicallyCorrectLights = false;
 
@@ -1771,9 +1772,9 @@ window.RAI_SCENE = (() => {
       controls = new THREE.OrbitControls(camera, canvas);
       controls.target.set(-5, 8.2, 0);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.12;
-      controls.rotateSpeed = 0.9;
-      controls.zoomSpeed = 1.2;
+      controls.dampingFactor = 0.22;
+      controls.rotateSpeed = 1.0;
+      controls.zoomSpeed = 1.35;
       controls.minDistance = 16;
       controls.maxDistance = 75;
       controls.maxPolarAngle = Math.PI * 0.49;
@@ -1873,6 +1874,17 @@ window.RAI_SCENE = (() => {
       autoRotate = !autoRotate;
       if (controls) controls.autoRotate = autoRotate && !paused;
       return autoRotate;
+    },
+    getPerf() {
+      if (!renderer) return null;
+      return {
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        programs: renderer.info.programs ? renderer.info.programs.length : 0,
+        renderMs: lastRenderMs
+      };
     },
     togglePause() {
       paused = !paused;

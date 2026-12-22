@@ -101,7 +101,7 @@
             <div class="floor-footer">
               <div class="legend-title">ESTADOS VISUALES</div>
               <div class="legend-row"><i class="legend-dot"></i> Ejecutando tarea</div>
-              <div class="legend-row"><i class="legend-dot blue"></i> En desplazamiento</div>
+              <div class="legend-row"><i class="legend-dot blue"></i> Conversando / Ideas</div>
               <div class="legend-row"><i class="legend-dot orange"></i> Requiere aprobación</div>
               <div class="legend-row"><i class="legend-dot gray"></i> Disponible</div>
             </div>
@@ -152,7 +152,7 @@
             <div class="stage-foot">
               <span id="viewStatus">Inicializando torre 3D y Data Center…</span>
               <div class="stage-foot-right">
-                <span class="foot-stat"><i></i><strong class="tabular" id="movingCount">09</strong> en movimiento</span>
+                <span class="foot-stat"><i></i><strong class="tabular" id="movingCount">44</strong> en escritorios</span>
                 <span class="tabular"><strong id="fpsReadout">--</strong> FPS</span>
                 <button id="pauseBtn">Pausar Ⅱ</button>
               </div>
@@ -225,14 +225,15 @@
 
         <div class="settings-grid">
           <form class="panel settings-card" id="orderForm">
-            <div class="panel-head"><h2>Emitir orden de producción</h2><small>CONTRATO v1.0</small></div>
+            <div class="panel-head"><h2>Emitir orden (@mención única)</h2><small>SIN DUPLICADOS</small></div>
             <div class="settings-body">
               <div class="form-row">
-                <label class="form-field"><span>Modalidad / Destino</span>
+                <label class="form-field"><span>@Mención (solo responde este)</span>
                   <select id="orderTarget">
-                    <option value="DIR-01">Central (DIR-01 coordina Pisos 1–5)</option>
-                    <option value="WEB-DIR-01">Directa · Piso 4 (RAI Web Factory)</option>
-                    <option value="MEDIA-DIR-01">Directa · Piso 5 (RAI Media Factory)</option>
+                    <option value="DIR-01">@DIR-01 · Central (coordina Pisos 1–5)</option>
+                    <option value="WEB-DIR-01">@WEB-DIR-01 · Piso 4 (RAI Web Factory)</option>
+                    <option value="MEDIA-DIR-01">@MEDIA-DIR-01 · Piso 5 (RAI Media Factory)</option>
+                    <option value="CORE-01">@CORE-01 · Orquestador & Cerebro</option>
                   </select>
                 </label>
                 <label class="form-field"><span>Prioridad</span>
@@ -262,18 +263,29 @@
         </div>
 
         <div class="dag-grid" id="dagGrid"></div>
+
+        <div class="panel settings-card">
+          <div class="panel-head"><h2>Ideas y Mejoras entre Agentes (En sus escritorios)</h2><small>PROACTIVO</small></div>
+          <div class="settings-body" id="ideasList"></div>
+        </div>
       </section>
 
-      <!-- VIEW 4: GOVERNANCE -->
+      <!-- VIEW 4: GOVERNANCE & COST CONTROL -->
       <section class="view-panel" id="view-governance">
         <div class="hero-bar">
           <div>
-            <div class="eyebrow">04 / Gobernanza y Seguridad</div>
-            <h1>Escala de autonomía <span>L0–L4</span>.</h1>
-            <p class="hero-sub">Contratos por servicio, compuerta humana obligatoria y aislamiento del CRM.</p>
+            <div class="eyebrow">04 / Gobernanza y Control de Tokens</div>
+            <h1>Autonomía <span>L0–L4</span> y Gasto IA.</h1>
+            <p class="hero-sub">Contratos por servicio, compuerta humana y comparativa Suscripción vs API por área.</p>
           </div>
         </div>
         <div class="gov-grid" id="govGrid"></div>
+        <div class="panel settings-card">
+          <div class="panel-head"><h2>Control de Tokens & Rentabilidad (Suscripción vs API)</h2><small>DEMO · HERDER/V2</small></div>
+          <div class="settings-body">
+            <div class="gov-grid" id="tokenGrid"></div>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 5: SETTINGS MODULE -->

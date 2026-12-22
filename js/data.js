@@ -194,5 +194,40 @@ window.RAI_DATA = (() => {
     { level: 'L3 / L4 · Aislamiento CRM', title: 'Contratos por servicio', desc: 'El CRM comercial opera separado de las oficinas internas RAI y consume solo servicios autorizados.', badge: 'PROTEGIDO' }
   ];
 
-  return { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards };
+  const COLLAB_CHATS = [
+    {
+      from: 'DEV-02', to: 'DEV-01', dept: 'DEV', mode: 'PROYECTO',
+      msg: 'Propongo cachear respuestas del Router CORE-02 para reducir latencia en 40% en la torre.',
+      proposalTitle: 'Implementar caché de respuestas en Router CORE-02', target: 'DIR-01'
+    },
+    {
+      from: 'WEB-FE-03', to: 'WEB-DIR-01', dept: 'WEB', mode: 'PROYECTO',
+      msg: 'Sugiero añadir vista previa móvil automática antes de cada entrega de Web Factory.',
+      proposalTitle: 'Agregar QA móvil automático en RAI Web Factory', target: 'WEB-DIR-01'
+    },
+    {
+      from: 'MEDIA-SCR-02', to: 'MEDIA-DIR-01', dept: 'MEDIA', mode: 'IDEA INNOVADORA',
+      msg: 'Idea para Reiner: convertir cada caso de éxito del CRM en un reel + carrusel 4:5 automáticamente.',
+      proposalTitle: 'Pipeline automático Caso de Éxito -> Reel + Carrusel', target: 'MEDIA-DIR-01'
+    },
+    {
+      from: 'MKT-02', to: 'VEN-01', dept: 'MKT', mode: 'IDEA INNOVADORA',
+      msg: 'Idea para Reiner: seguimiento inteligente a prospectos que piden precio pero no agendan en 48h.',
+      proposalTitle: 'Secuencia de seguimiento 48h con aprobación humana', target: 'DIR-01'
+    },
+    {
+      from: 'ANA-03', to: 'CORE-01', dept: 'ANA', mode: 'IDEA INNOVADORA',
+      msg: 'Idea: alertar en tiempo real cuando una suscripción IA rinda menos que su costo equivalente por API.',
+      proposalTitle: 'Alerta de rentabilidad Suscripción vs API', target: 'DIR-01'
+    }
+  ];
+
+  const TOKEN_BUDGETS = [
+    { provider: 'Claude (Pro / Max)', subCost: '€200 / mes', apiEquiv: '$554 / mes', verdict: 'RENTABLE (2.7x ahorro)', tone: 'green', area: 'Desarrollo, Cerebro & Estrategia' },
+    { provider: 'Codex / OpenAI', subCost: '€20 / mes', apiEquiv: '$4.57 / mes', verdict: 'REVISAR → PASAR A API', tone: 'orange', area: 'Automatizaciones puntuales' },
+    { provider: 'Gemini (Google AI)', subCost: 'Integrado', apiEquiv: '$18.40 / mes', verdict: 'ÓPTIMO EN LOCAL-EXT', tone: 'blue', area: 'Research, Síntesis & Media' },
+    { provider: 'Desglose por Área', subCost: '42% Contenido · 28% Ventas', apiEquiv: '18% Web/Dev · 12% Cerebro', verdict: 'FOCO CEO: VENTAS & MEDIA', tone: 'purple', area: 'Datos DEMO ilustrativos' }
+  ];
+
+  return { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS };
 })();

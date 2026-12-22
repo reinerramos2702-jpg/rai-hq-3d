@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards } = window.RAI_DATA;
+  const { DEPTS, FLOOR_META, agents, FACTORIES_DEFAULT, SETTINGS_DEFAULT, feedItems, missionTasks, governanceCards, COLLAB_CHATS, TOKEN_BUDGETS } = window.RAI_DATA;
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -43,10 +43,10 @@
   }
 
   function statusText(a) {
-    if (a.state === 'RUNNING') return 'Ejecutando';
-    if (a.state === 'WAITING_APPROVAL') return 'Requiere aprobación';
-    if (a.moving) return 'En desplazamiento';
-    return 'Disponible';
+    if (a.state === 'RUNNING') return 'Trabajando';
+    if (a.state === 'WAITING_APPROVAL') return 'Esperando respuesta';
+    if (a.moving) return 'Proponiendo ideas';
+    return 'En escritorio';
   }
 
   function statusColor(a) {
@@ -278,6 +278,27 @@
         <div class="floor-name" style="margin-top:4px">${esc(c.title)}</div>
         <p class="agent-description" style="margin-top:4px">${esc(c.desc)}</p>
       </article>`).join('');
+
+    $('#tokenGrid').innerHTML = TOKEN_BUDGETS.map(t => `
+      <article class="dag-card">
+        <div class="floor-top">
+          <span class="floor-num">${esc(t.provider)}</span>
+          <span class="floor-agents" style="color:var(--${t.tone}-400)">${esc(t.verdict)}</span>
+        </div>
+        <div class="floor-name" style="margin-top:4px">${esc(t.subCost)} · API: ${esc(t.apiEquiv)}</div>
+        <div class="floor-depts">${esc(t.area)}</div>
+      </article>`).join('');
+  }
+
+  function renderIdeas() {
+    $('#ideasList').innerHTML = COLLAB_CHATS.map((c, idx) => `
+      <div class="factory-row">
+        <div>
+          <b>${esc(c.from)} → ${esc(c.to)} <span style="color:var(--gold-400);font-size:11px;font-family:var(--font-mono)">[${esc(c.mode)}]</span></b>
+          <small style="color:var(--ink-secondary);font-family:var(--font-sans);font-size:13px">${esc(c.msg)}</small>
+        </div>
+        <button class="team-agent selected" data-convert-idea="${idx}">Convertir en Orden ↗</button>
+      </div>`).join('');
   }
 
   function syncSettingsUI() {
@@ -381,6 +402,18 @@
     if (jFloor) {
       switchView('campus');
       setFloor(jFloor.dataset.jumpFloor, true);
+      return;
+    }
+    const conv = e.target.closest('[data-convert-idea]');
+    if (conv) {
+      const idea = COLLAB_CHATS[Number(conv.dataset.convertIdea)];
+      if (!idea) return;
+      const id = 'ORD-' + String(missionTasks.length + 1).padStart(2, '0');
+      missionTasks.unshift({ id, agent: idea.target, title: idea.proposalTitle, status: 'RECEIVED', gate: settings.humanGate, note: `Propuesta de ${idea.from} -> ${idea.to}` });
+      feedItems.unshift({ icon: '✦', tone: 'purple', agent: idea.from, msg: `Idea convertida en orden ${id}: ${idea.proposalTitle}`, time: 'AHORA' });
+      renderMissions();
+      renderFeed();
+      toast(`Idea convertida en ${id} (@${idea.target})`);
     }
   });
 
@@ -541,6 +574,7 @@
   renderDirectory();
   renderFactories();
   renderMissions();
+  renderIdeas();
   renderGovernance();
   updateHud();
   $('#metricAgents').innerHTML = `${agents.length} <small>en torre</small>`;
@@ -550,6 +584,6 @@
     onSelectAgent: id => selectAgent(id, true),
     onStatus: msg => { $('#viewStatus').textContent = msg; },
     onFps: fps => { $('#fpsReadout').textContent = String(fps); },
-    onMovingCount: n => { $('#movingCount').textContent = String(n).padStart(2, '0'); }
+    onMovingCount: () => { $('#movingCount').textContent = String(agents.length).padStart(2, '0'); }
   });
 })();

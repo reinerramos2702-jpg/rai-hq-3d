@@ -600,26 +600,62 @@ window.RAI_SCENE = (() => {
       buildRoom(g, code, col, mats);
     });
 
+    const meta = FLOOR_META[floor];
     const plaque = canvasTexture((ctx, w, h) => {
-      ctx.fillStyle = 'rgba(11,18,29,.96)';
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#190f2b');
+      grad.addColorStop(1, '#0c0716');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = FLOOR_META[floor].color;
-      ctx.fillRect(0, 0, 8, h);
-      ctx.fillStyle = '#f0f4f8';
-      ctx.font = '700 52px Manrope, sans-serif';
-      ctx.fillText('0' + floor, 28, 67);
-      ctx.fillStyle = '#9aa9bc';
-      ctx.font = '15px monospace';
-      ctx.fillText('PISO', 31, 91);
-    }, 256, 120);
 
+      // Subtle corner accent glow
+      const glow = ctx.createRadialGradient(56, h / 2, 6, 56, h / 2, 110);
+      glow.addColorStop(0, meta.color + '44');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 170, h);
+
+      // Left accent bar & outer hairline border
+      ctx.fillStyle = meta.color;
+      ctx.fillRect(0, 0, 10, h);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+
+      // Floor number + PISO label
+      ctx.fillStyle = '#FFFDF8';
+      ctx.font = '800 66px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0' + floor, 72, 92);
+      ctx.fillStyle = meta.color;
+      ctx.font = '700 16px monospace';
+      ctx.fillText('PISO', 72, 122);
+
+      // Vertical divider
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(134, 24, 2, h - 48);
+
+      // Floor title + department codes
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFDF8';
+      ctx.font = '700 26px Manrope, sans-serif';
+      ctx.fillText(meta.name, 154, 70);
+      ctx.fillStyle = '#bfb4d4';
+      ctx.font = '600 16px monospace';
+      ctx.fillText(`${meta.rooms.join(' · ')}  |  ${meta.count} AG.`, 154, 106);
+    }, 512, 160);
+
+    const plaqueGroup = new THREE.Group();
+    plaqueGroup.position.set(-12.85, 2.05, 6.2);
+    plaqueGroup.rotation.y = -0.28;
+    box(plaqueGroup, 2.48, 0.82, 0.06, dark, 0, 0, -0.035, false);
+    box(plaqueGroup, 0.6, 0.08, 0.08, metal, 1.05, 0, -0.06, false);
     const sign = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.8, 0.85),
-      new THREE.MeshBasicMaterial({ map: plaque, transparent: true, side: THREE.DoubleSide })
+      new THREE.PlaneGeometry(2.4, 0.75),
+      new THREE.MeshBasicMaterial({ map: plaque })
     );
-    sign.position.set(-12.55, 2.05, 6.1);
-    sign.rotation.y = -0.25;
-    g.add(sign);
+    plaqueGroup.add(sign);
+    g.add(plaqueGroup);
 
     batchStaticGroup(g);
     g.userData.dynamic = true;

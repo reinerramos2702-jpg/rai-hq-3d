@@ -1,0 +1,81 @@
+/* ==========================================================================
+   RAI HQ V20 · Design System Tokens ("Executive Obsidian")
+   Optical math, concentric radii, semantic elevation, GPU-first motion.
+   ========================================================================== */
+
+:root {
+  /* Surface Elevation Hierarchy (0 = Void, 1 = Base, 2 = Elevated, 3 = Floating) */
+  --surface-0: #06080e;
+  --surface-1: #0b101b;
+  --surface-2: #111928;
+  --surface-3: #182336;
+  --surface-glass: rgba(12, 18, 30, 0.78);
+  --surface-glass-heavy: rgba(9, 14, 24, 0.92);
+
+  /* Specular & Structural Borders */
+  --border-subtle: rgba(214, 226, 245, 0.08);
+  --border-default: rgba(214, 226, 245, 0.13);
+  --border-strong: rgba(214, 226, 245, 0.22);
+  --border-specular: rgba(255, 255, 255, 0.14);
+
+  /* Typography Ink */
+  --ink-primary: #f4f7fb;
+  --ink-secondary: #a4b2c6;
+  --ink-muted: #6f8099;
+  --ink-inverse: #14110b;
+
+  /* Brand & Semantic Accents */
+  --gold-400: #e8c97a;
+  --gold-500: #d6b159;
+  --gold-soft: rgba(214, 177, 89, 0.13);
+  --gold-border: rgba(214, 177, 89, 0.34);
+
+  --purple-400: #a992e8;
+  --cyan-400: #63cdd0;
+  --green-400: #5fd19f;
+  --blue-400: #7cb9f0;
+  --orange-400: #eeaa6b;
+  --red-400: #ee7b86;
+
+  /* Concentric Radii (outer - padding = inner) */
+  --r-xl: 20px;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+
+  /* Multi-layered Studio Shadows */
+  --shadow-card:
+    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+    0 14px 36px -10px rgba(0, 0, 0, 0.45);
+  --shadow-float:
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+    0 24px 64px -12px rgba(0, 0, 0, 0.65);
+  --shadow-gold:
+    0 1px 0 0 rgba(255, 240, 200, 0.35) inset,
+    0 10px 26px -6px rgba(214, 177, 89, 0.28);
+
+  /* Typography Families & Scale */
+  --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13.5px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-hero: clamp(22px, 2.2vw, 30px);
+
+  /* Layout Rhythm */
+  --rail-w: 72px;
+  --topbar-h: 60px;
+  --gap-grid: 14px;
+
+  /* Physics-driven Motion Curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 160ms;
+  --t-base: 280ms;
+  --t-slow: 480ms;
+}

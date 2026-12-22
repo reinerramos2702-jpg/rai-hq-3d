@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080e">
+  <title>RAI HQ · Virtual Operations Campus (V20 Studio)</title>
+  <link rel="icon" type="image/png" href="./logo-rai.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="rail" aria-label="Navegación principal">
+    <button class="brand-mark" id="brandBtn" title="RAI Agency · Ir al Campus 3D" aria-label="RAI Agency">
+      <img src="./logo-rai.png" alt="RAI" onerror="this.style.display='none'">
+    </button>
+    <nav class="rail-nav">
+      <button class="rail-btn active" data-view="campus" title="Campus 3D" aria-label="Campus 3D" aria-current="page">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M8 21v-7h8v7M8 10h8"/></svg>
+      </button>
+      <button class="rail-btn" data-view="agents" title="Directorio de 36 Agentes" aria-label="Directorio de Agentes">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 2.8-5 6.5-5s5.9 1.6 6.5 5M16 5.5a3 3 0 0 1 0 5.8M17 15c2.6.4 4.1 2 4.5 5"/></svg>
+      </button>
+      <button class="rail-btn" data-view="missions" title="Misiones y Flujo DAG" aria-label="Misiones y Flujo DAG">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.5 8l4.2 8M17.5 8l-4.2 8"/></svg>
+      </button>
+      <button class="rail-btn" data-view="governance" title="Gobernanza y Auditoría" aria-label="Gobernanza y Auditoría">
+        <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+      </button>
+    </nav>
+    <div class="rail-spacer"></div>
+    <div class="rail-bottom">
+      <button class="rail-btn" id="helpBtn" title="Acerca de RAI HQ V20" aria-label="Acerca de RAI HQ">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.6 1.7c-1.2 1.1-2.1 1.5-2.1 3M12 17.5h.01"/></svg>
+      </button>
+      <div class="rail-avatar" title="RAI Workspace">RAI</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <span>RAI AGENCY</span>
+        <span class="crumb-sep">/</span>
+        <strong id="crumbCurrent">VIRTUAL OPERATIONS CAMPUS</strong>
+      </div>
+      <div class="top-actions">
+        <button class="cmd-trigger" id="cmdOpenBtn" title="Buscar agente, piso o vista">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Buscar…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <span class="env-pill"><i></i> DEMO · SIN RUNTIME</span>
+        <button class="icon-btn" id="helpTop" title="Información del prototipo" aria-label="Información">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.6 1.6c-1.2 1.1-2.1 1.5-2.1 3M12 17.5h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="page">
+      <!-- VIEW 1: CAMPUS 3D -->
+      <section class="view-panel active" id="view-campus">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">01 / Sede Operativa Multiagente</div>
+            <h1>La sede virtual de <span>RAI Agency.</span></h1>
+            <p class="hero-sub">Campus 3D de 4 pisos y 9 departamentos para supervisar equipos, flujos de colaboración y límites operativos.</p>
+          </div>
+        </div>
+
+        <section class="metrics" aria-label="Indicadores del entorno">
+          <div class="metric spotlight-card" style="--icon-bg:rgba(214,177,89,.13);--icon-color:var(--gold-400)">
+            <div class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 2.8-5 6.5-5s5.9 1.6 6.5 5M17 8a3 3 0 1 0 0 .1M17 15c2.6.4 4.1 2 4.5 5"/></svg></div>
+            <div><div class="metric-label">Unidades de agente</div><div class="metric-value tabular">36 <small>registradas</small></div></div>
+          </div>
+          <div class="metric spotlight-card" style="--icon-bg:rgba(169,146,232,.14);--icon-color:var(--purple-400)">
+            <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M12 9h.01M16 9h.01"/></svg></div>
+            <div><div class="metric-label">Departamentos</div><div class="metric-value tabular">09 <small>especialidades</small></div></div>
+          </div>
+          <div class="metric spotlight-card" style="--icon-bg:rgba(99,205,208,.13);--icon-color:var(--cyan-400)">
+            <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V4h12v16M9 8h6M9 12h6M9 16h6"/></svg></div>
+            <div><div class="metric-label">Pisos del campus</div><div class="metric-value tabular">04 <small>pisos</small></div></div>
+          </div>
+          <div class="metric spotlight-card" style="--icon-bg:rgba(95,209,159,.13);--icon-color:var(--green-400)">
+            <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 17.5 9 12l3 2.5L20 6"/><path d="M15 6h5v5"/></svg></div>
+            <div><div class="metric-label">Procesos en demo</div><div class="metric-value tabular" id="metricRunning">07 <small>activos</small></div></div>
+          </div>
+        </section>
+
+        <section class="workbench">
+          <aside class="panel floor-panel">
+            <div class="panel-head"><h2>Edificio</h2><small>04 PISOS</small></div>
+            <div class="floor-list" id="floorList"></div>
+            <div class="floor-footer">
+              <div class="legend-title">ESTADOS VISUALES</div>
+              <div class="legend-row"><i class="legend-dot"></i> Ejecutando tarea</div>
+              <div class="legend-row"><i class="legend-dot blue"></i> En desplazamiento</div>
+              <div class="legend-row"><i class="legend-dot orange"></i> Requiere aprobación</div>
+              <div class="legend-row"><i class="legend-dot gray"></i> Disponible</div>
+            </div>
+          </aside>
+
+          <section class="panel stage-panel">
+            <div class="stage-head">
+              <div class="stage-title">
+                <div class="stage-title-mark"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></div>
+                <div><h2>Campus 3D · Vista inmersiva</h2><p id="stageSubtitle">Edificio completo · foco en piso 04</p></div>
+              </div>
+              <div class="stage-tools">
+                <button class="tool-btn active" id="overviewBtn" title="Ver edificio completo"><svg viewBox="0 0 24 24"><path d="M3 9 12 3l9 6v11H3zM8 20v-7h8v7"/></svg><span class="tool-label">General</span></button>
+                <button class="tool-btn" id="floorFocusBtn" title="Aislar el piso seleccionado"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 14h14M7 10h10M9 6h6"/></svg><span class="tool-label">Aislar piso</span></button>
+                <button class="tool-btn" id="labelsBtn" title="Mostrar u ocultar etiquetas 3D"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h10M7 13h6"/></svg><span class="tool-label">Etiquetas</span></button>
+                <button class="tool-btn active" id="flowsBtn" title="Mostrar flujos de colaboración"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8m7-8-5 8"/></svg><span class="tool-label">Flujos</span></button>
+                <button class="tool-btn icon-only" id="rotateBtn" title="Rotación automática"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg></button>
+                <button class="tool-btn icon-only" id="resetBtn" title="Restablecer cámara"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+              </div>
+            </div>
+
+            <div class="scene-wrap" id="sceneWrap">
+              <canvas id="raiScene" aria-label="Edificio 3D interactivo de RAI Agency"></canvas>
+              <div id="fallback">
+                <div class="fallback-card">
+                  <h3>Vista 3D no disponible</h3>
+                  <p>El motor 3D necesita WebGL y Three.js para renderizar el campus. Recarga en Chrome o Edge con aceleración por hardware.</p>
+                </div>
+              </div>
+              <div class="scene-hud hud-top-left">
+                <div class="hud-kicker">RAI AGENCY / HQ CAMPUS</div>
+                <div class="hud-name" id="hudFloorName">Edificio completo</div>
+                <div class="hud-sub" id="hudFloorSub">Arquitectura · equipos · movimiento</div>
+              </div>
+              <div class="scene-hud hud-top-right">
+                <div class="hud-tag"><i class="mini-dot"></i> SIMULACIÓN VISUAL</div>
+                <div class="hud-tag gold tabular" id="hudAgentCount">36 UNIDADES EN ESCENA</div>
+              </div>
+              <div class="scene-hud hud-bottom-left">
+                <div class="floor-focus-chip"><b id="hudFloorCode">HQ / P04</b><span id="hudFloorCaption">DIRECCIÓN · NÚCLEO IA · AUDITORÍA</span></div>
+              </div>
+              <div class="scene-hud hud-bottom-right">
+                <div class="scene-hint"><kbd>ARRASTRAR</kbd> orbitar · <kbd>RUEDA</kbd> zoom · <kbd>CLICK</kbd> agente</div>
+              </div>
+            </div>
+
+            <div class="stage-foot">
+              <span id="viewStatus">Inicializando campus 3D y avatares…</span>
+              <div class="stage-foot-right">
+                <span class="foot-stat"><i></i><strong class="tabular" id="movingCount">09</strong> en movimiento</span>
+                <span class="tabular"><strong id="fpsReadout">--</strong> FPS</span>
+                <button id="pauseBtn">Pausar Ⅱ</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel inspector">
+            <div class="inspector-top"><h2>Ficha de agente</h2><span>INSPECTOR · DEMO</span></div>
+            <div class="agent-card" id="agentCard"></div>
+            <div class="agent-task" id="agentTask"></div>
+            <div class="team-section">
+              <div class="section-mini-title"><span>Equipo del departamento</span><small class="tabular" id="teamCount">04 AGENTES</small></div>
+              <div class="team-list" id="teamList"></div>
+            </div>
+            <div class="inspector-actions">
+              <button class="action-btn" id="teamFocusBtn">Aislar piso</button>
+              <button class="action-btn primary" id="agentFocusBtn">Enfocar agente ↗</button>
+            </div>
+          </aside>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="bottom-panel">
+            <div class="bottom-head"><h3>RED DE COLABORACIÓN</h3><span>FLUJO DE REFERENCIA · SIMULADO</span></div>
+            <div class="collab-flow">
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--gold-400)">CORE</div><b>Núcleo IA</b><small>Orquestación</small></div>
+              <div class="flow-arrow"></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--purple-400)">MKT</div><b>Marketing</b><small>Adquisición</small></div>
+              <div class="flow-arrow"></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--blue-400)">DEV</div><b>Desarrollo</b><small>Construcción</small></div>
+              <div class="flow-arrow"></div>
+              <div class="flow-node"><div class="flow-circle" style="--flow-color:var(--green-400)">AUD</div><b>Auditoría</b><small>Verificación</small></div>
+            </div>
+          </div>
+          <div class="bottom-panel">
+            <div class="bottom-head"><h3>REGISTRO DE ACTIVIDAD</h3><span>EVENTOS DE DEMOSTRACIÓN</span></div>
+            <div class="event-list" id="eventList"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: DIRECTORY OF 36 AGENTS -->
+      <section class="view-panel" id="view-agents">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">02 / Directorio Operativo</div>
+            <h1>Los <span>36 agentes</span> del campus.</h1>
+            <p class="hero-sub">Filtra por departamento o estado y salta directo a su estación en el Campus 3D.</p>
+          </div>
+        </div>
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="agentSearchInput" placeholder="Buscar por ID, nombre o rol…" aria-label="Buscar agentes">
+          </div>
+          <div class="filter-pills" id="agentFilterPills"></div>
+        </div>
+        <div class="directory-grid" id="directoryGrid"></div>
+      </section>
+
+      <!-- VIEW 3: MISSIONS & DAG -->
+      <section class="view-panel" id="view-missions">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">03 / Misión Piloto (Simulada)</div>
+            <h1>Flujo DAG y <span>compuertas humanas.</span></h1>
+            <p class="hero-sub">Secuencia de tareas de referencia con trazabilidad por agente, costo estimado y aprobación humana obligatoria.</p>
+          </div>
+        </div>
+        <div class="dag-grid" id="dagGrid"></div>
+      </section>
+
+      <!-- VIEW 4: GOVERNANCE & AUDIT -->
+      <section class="view-panel" id="view-governance">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">04 / Gobernanza y Seguridad</div>
+            <h1>Escala de autonomía <span>L0–L4</span>.</h1>
+            <p class="hero-sub">Reglas de operación, límites de gasto y estado de conexión de los servicios del sistema.</p>
+          </div>
+        </div>
+        <div class="gov-grid" id="govGrid"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- About Modal -->
+<div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="aboutTitle">RAI HQ · V20 Studio</h2>
+      <button class="modal-close" id="modalClose" aria-label="Cerrar">✕</button>
+    </div>
+    <p>Interfaz de operación multiagente con campus 3D de cuatro pisos, cámara amortiguada, directorio de 36 agentes, flujo DAG y panel de gobernanza.</p>
+    <div class="modal-step"><span class="step-num">01</span><div><b>Campus 3D interactivo</b><small>Navega por piso, aísla niveles y haz clic sobre cualquier avatar para inspeccionar su rol y límites.</small></div></div>
+    <div class="modal-step"><span class="step-num">02</span><div><b>Atajos rápidos</b><small>Usa <kbd>Ctrl+K</kbd> para buscar cualquier agente, teclas <kbd>1–4</kbd> para enfocar pisos y <kbd>Espacio</kbd> para pausar.</small></div></div>
+    <div class="modal-step"><span class="step-num">03</span><div><b>Entorno DEMO</b><small>Los estados y métricas son ilustrativos. La ejecución real requiere conectar el runtime y el CRM vía contratos.</small></div></div>
+    <div class="modal-actions"><button class="action-btn primary" id="modalOk">Entendido</button></div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div class="modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="cmdTitle">Ir a agente, piso o vista</h2>
+      <button class="modal-close" id="cmdClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="search-box" style="max-width:100%;margin-top:12px">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="cmdInput" placeholder="Escribe un ID (CORE-01), piso (Piso 4) o departamento…" aria-label="Comando rápido">
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="./models.js"></script>
+<script src="./js/data.js"></script>
+<script src="./js/scene.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

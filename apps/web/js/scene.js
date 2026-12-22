@@ -44,6 +44,8 @@ window.RAI_SCENE = (() => {
   const commPackets = [];
   const commLines = [];
   const materials = {};
+  const screenTexCache = {};
+  const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
   // Smooth camera flight state
   const camGoal = {
@@ -74,8 +76,9 @@ window.RAI_SCENE = (() => {
     return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
   }
 
-  function box(parent, w, h, d, material, x, y, z, cast = true, receive = true) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  function box(parent, w, h, d, material, x, y, z, cast = false, receive = true) {
+    const m = new THREE.Mesh(unitBoxGeo, material);
+    m.scale.set(w, h, d);
     m.position.set(x, y, z);
     m.castShadow = cast;
     m.receiveShadow = receive;
@@ -83,7 +86,7 @@ window.RAI_SCENE = (() => {
     return m;
   }
 
-  function cyl(parent, rt, rb, h, segments, material, x, y, z, cast = true) {
+  function cyl(parent, rt, rb, h, segments, material, x, y, z, cast = false) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, segments), material);
     m.position.set(x, y, z);
     m.castShadow = cast;
@@ -92,12 +95,12 @@ window.RAI_SCENE = (() => {
     return m;
   }
 
-  function sphere(parent, r, material, x, y, z, scale = [1, 1, 1], segments = 16) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, segments, Math.max(8, segments >> 1)), material);
+  function sphere(parent, r, material, x, y, z, scale = [1, 1, 1], segments = 12) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, segments, Math.max(6, segments >> 1)), material);
     m.position.set(x, y, z);
     m.scale.set(...scale);
-    m.castShadow = true;
-    m.receiveShadow = true;
+    m.castShadow = false;
+    m.receiveShadow = false;
     parent.add(m);
     return m;
   }
@@ -147,7 +150,9 @@ window.RAI_SCENE = (() => {
   }
 
   function makeScreenTexture(code, color) {
-    return canvasTexture((g, w, h) => {
+    const key = code + '|' + color;
+    if (screenTexCache[key]) return screenTexCache[key];
+    const tex = canvasTexture((g, w, h) => {
       g.fillStyle = '#101a28';
       g.fillRect(0, 0, w, h);
       g.fillStyle = color;
@@ -170,6 +175,8 @@ window.RAI_SCENE = (() => {
       g.lineTo(270, 120); g.lineTo(355, 142); g.lineTo(470, 98);
       g.stroke();
     }, 512, 256);
+    screenTexCache[key] = tex;
+    return tex;
   }
 
   function makeRoomSign(code, title, color) {
@@ -350,9 +357,10 @@ window.RAI_SCENE = (() => {
     if (col < 2) {
       box(floorGroup, 0.12, 1.45, 6.7, mat('#364659', 0.82), cx + 3.94, 0.74, -2.9);
       const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.055, 1.55, 5.9),
-        new THREE.MeshPhysicalMaterial({ color: '#a7c4d9', transparent: true, opacity: 0.11, roughness: 0.16, metalness: 0.18, side: THREE.DoubleSide, depthWrite: false })
+        unitBoxGeo,
+        materials.glass
       );
+      glass.scale.set(0.055, 1.55, 5.9);
       glass.position.set(cx + 3.94, 2.25, -2.9);
       floorGroup.add(glass);
     }
@@ -442,9 +450,6 @@ window.RAI_SCENE = (() => {
       box(g, 7.2, 0.11, 0.13, metal, x, 3.36, -0.3, false);
       const lightMat = mat('#f5d9a0', 0.25, 0.05, { emissive: '#f2c978', emissiveIntensity: 0.9 });
       box(g, 4.2, 0.045, 0.13, lightMat, x, 3.28, -0.2, false, false);
-      const lamp = new THREE.PointLight('#f0d4a0', 0.42, 10, 2);
-      lamp.position.set(x, 3.05, -1.5);
-      g.add(lamp);
     }
 
     const rugMaterials = {
@@ -495,9 +500,9 @@ window.RAI_SCENE = (() => {
     materials.dark = mat('#202d3e', 0.62, 0.22);
     materials.metal = mat('#77899c', 0.32, 0.72);
     materials.accent = mat('#d8b45c', 0.28, 0.62, { emissive: '#7a571e', emissiveIntensity: 0.18 });
-    materials.glass = new THREE.MeshPhysicalMaterial({
-      color: '#a9cce4', transparent: true, opacity: 0.095, roughness: 0.06,
-      metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.06, side: THREE.DoubleSide, depthWrite: false
+    materials.glass = new THREE.MeshStandardMaterial({
+      color: '#a9cce4', transparent: true, opacity: 0.11, roughness: 0.08,
+      metalness: 0.25, side: THREE.DoubleSide, depthWrite: false
     });
 
     // Architectural stepped podium & illuminated forecourt
@@ -513,8 +518,8 @@ window.RAI_SCENE = (() => {
 
     // Grand entrance walkway + twin reflecting water pools
     box(scene, 7.6, 0.1, 7.2, mat('#253142', 0.85, 0.1), 0, -0.14, 11.4, false);
-    const poolWater = new THREE.MeshPhysicalMaterial({
-      color: '#0e2438', roughness: 0.05, metalness: 0.15, clearcoat: 1.0, clearcoatRoughness: 0.04
+    const poolWater = new THREE.MeshStandardMaterial({
+      color: '#0e2438', roughness: 0.06, metalness: 0.35
     });
     for (const px of [-7.8, 7.8]) {
       box(scene, 6.2, 0.14, 5.8, mat('#1b2636', 0.7), px, -0.22, 11.4, false);
@@ -807,7 +812,7 @@ window.RAI_SCENE = (() => {
       ], true, 'centripetal', 0.35);
     }
 
-    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve, home, phase: agent.index * 0.091, currentAction: '', walk: agent.moving, baseY: floor };
+    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve, home, phase: agent.index * 0.091, currentAction: '', walk: agent.moving, baseY: floor, floorGroup: floorGroups[d.floor] };
     model.traverse(node => { if (node.isSkinnedMesh || node.isMesh) pickMeshes.push(node); });
     setAgentAnimation(agent);
   }
@@ -876,7 +881,7 @@ window.RAI_SCENE = (() => {
     const sun = sunLight;
     sun.position.set(-22, 30, 24);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
     sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 90;
@@ -1004,19 +1009,18 @@ window.RAI_SCENE = (() => {
     if (!paused) {
       for (const a of agents) {
         const o = agent3D[a.id];
-        if (!o) continue;
+        if (!o || !o.floorGroup.visible) continue;
         if (o.mixer) o.mixer.update(dt);
         if (o.walk && o.curve) {
           const u = (t * 0.045 + o.phase) % 1;
-          const p = o.curve.getPointAt(u);
-          const tan = o.curve.getTangentAt(u);
+          const p = o.curve.getPoint(u);
+          const tan = o.curve.getTangent(u);
           o.group.position.copy(p);
           o.model.rotation.y = Math.atan2(tan.x, tan.z);
         } else {
           o.group.position.y = Math.sin(t * 1.7 + o.phase) * 0.018;
         }
         o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
-        o.marker.material.color.set(statusColor(a));
       }
       if (liftCar) liftCar.position.y = 0.6 + (Math.sin(t * 0.24) + 1) * 7.2;
       if (roofCrystal) {
@@ -1030,11 +1034,13 @@ window.RAI_SCENE = (() => {
         coreHolo.rotation.x = t * 0.35;
         coreHolo.position.y = 1.15 + Math.sin(t * 2.1) * 0.08;
       }
-      commPackets.forEach(p => {
-        const u = (t * p.speed + p.phase) % 1;
-        p.mesh.position.copy(p.curve.getPointAt(u));
-        p.mesh.scale.setScalar(0.78 + 0.22 * Math.sin(t * 7 + p.phase));
-      });
+      if (showFlows) {
+        commPackets.forEach(p => {
+          const u = (t * p.speed + p.phase) % 1;
+          p.mesh.position.copy(p.curve.getPoint(u));
+          p.mesh.scale.setScalar(0.78 + 0.22 * Math.sin(t * 7 + p.phase));
+        });
+      }
       if (ambientParticles) ambientParticles.rotation.y = t * 0.002;
     }
 
@@ -1077,12 +1083,14 @@ window.RAI_SCENE = (() => {
       if (!window.THREE || !THREE.OrbitControls) throw new Error('Three.js no disponible');
       const canvas = document.getElementById('raiScene');
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.14;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       renderer.physicallyCorrectLights = true;
 
       camera = new THREE.PerspectiveCamera(37, 1, 0.1, 160);
@@ -1118,6 +1126,7 @@ window.RAI_SCENE = (() => {
       callbacks.onStatus('Campus 3D activo · 36 avatares y cámara amortiguada');
       callbacks.onMovingCount(agents.filter(a => a.moving).length);
       updateSelection();
+      renderer.shadowMap.needsUpdate = true;
       animate();
     } catch (err) {
       console.error(err);
@@ -1155,6 +1164,7 @@ window.RAI_SCENE = (() => {
         floorGroups[k].visible = !value || Number(k) === floor;
       });
       if (sceneReady) {
+        if (renderer) renderer.shadowMap.needsUpdate = true;
         if (value) focusFloor(floor);
         else resetCamera();
       }
@@ -1199,6 +1209,7 @@ window.RAI_SCENE = (() => {
         sunLight.intensity = isDusk ? 2.75 : 2.25;
         sunLight.position.set(isDusk ? -30 : -22, isDusk ? 18 : 30, isDusk ? 26 : 24);
       }
+      if (renderer) renderer.shadowMap.needsUpdate = true;
       if (hemiLight) {
         hemiLight.color.set(isDusk ? '#f5d2b8' : '#dbe8f5');
         hemiLight.intensity = isDusk ? 1.2 : 1.05;

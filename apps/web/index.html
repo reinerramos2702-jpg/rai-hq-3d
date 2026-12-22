@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css?v=20261222g">
+  <link rel="stylesheet" href="./styles/app.css?v=20261222h">
 </head>
 <body>
 <div class="app-shell">
@@ -27,6 +27,9 @@
       </button>
       <button class="rail-btn" data-view="missions" title="Fábricas & Centro de Mando" aria-label="Fábricas y Órdenes">
         <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.5 8l4.2 8M17.5 8l-4.2 8"/></svg>
+      </button>
+      <button class="rail-btn" data-view="meeting" title="Sala de Reuniones & Chat Multiagente" aria-label="Sala de Reuniones">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></svg>
       </button>
       <button class="rail-btn" data-view="governance" title="Gobernanza y Auditoría" aria-label="Gobernanza y Auditoría">
         <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
@@ -163,6 +166,18 @@
             <div class="inspector-top"><h2>Ficha de agente</h2><span>INSPECTOR · DEMO</span></div>
             <div class="agent-card" id="agentCard"></div>
             <div class="agent-task" id="agentTask"></div>
+            <div class="agent-llm-box">
+              <div class="section-mini-title"><span>Modelo Gemini del agente</span><small id="agentModelBadge">GEMINI</small></div>
+              <select class="model-select" id="agentModelSelect" aria-label="Modelo Gemini del agente"></select>
+            </div>
+            <div class="agent-chat-box">
+              <div class="section-mini-title"><span>Chat directo</span><small id="agentChatMode">DEMO · LISTO</small></div>
+              <div class="agent-chat-log" id="agentChatLog"></div>
+              <form class="agent-chat-form" id="agentChatForm">
+                <input type="text" id="agentChatInput" placeholder="Pregúntale qué hace o pídele algo…" autocomplete="off" required>
+                <button type="submit" class="action-btn primary">Enviar</button>
+              </form>
+            </div>
             <div class="team-section">
               <div class="section-mini-title"><span>Equipo del departamento</span><small class="tabular" id="teamCount">04 AGENTES</small></div>
               <div class="team-list" id="teamList"></div>
@@ -270,6 +285,38 @@
         </div>
       </section>
 
+      <!-- VIEW 3B: MULTI-AGENT MEETING ROOM -->
+      <section class="view-panel" id="view-meeting">
+        <div class="hero-bar">
+          <div>
+            <div class="eyebrow">Sala de Reuniones · Orquestación & @Menciones</div>
+            <h1>Conversa con <span>Directores y Agentes.</span></h1>
+            <p class="hero-sub">Usa <code>@AGENTE</code> para que responda solo uno, o envía sin mención para que coordine el Orquestador sin duplicar tareas.</p>
+          </div>
+          <div class="meeting-status-bar" id="meetingParticipants"></div>
+        </div>
+
+        <div class="meeting-layout">
+          <div class="panel meeting-main">
+            <div class="panel-head">
+              <h2>Hilo de Reunión</h2>
+              <small id="meetingConnBadge">MODO DEMO CONTEXTUAL</small>
+            </div>
+            <div class="mention-bar" id="mentionBar"></div>
+            <div class="meeting-thread" id="meetingThread"></div>
+            <form class="meeting-composer" id="meetingForm">
+              <input type="text" id="meetingInput" placeholder="Ej: @WEB-DIR-01 ¿Cómo va la landing? o @CORE-01 resume el estado de hoy…" autocomplete="off" required>
+              <button type="submit" class="action-btn primary">Enviar ↗</button>
+            </form>
+          </div>
+
+          <aside class="panel meeting-side">
+            <div class="panel-head"><h2>Cerebro & Artefactos</h2><small>SESIÓN</small></div>
+            <div class="settings-body" id="meetingArtifacts"></div>
+          </aside>
+        </div>
+      </section>
+
       <!-- VIEW 4: GOVERNANCE & COST CONTROL -->
       <section class="view-panel" id="view-governance">
         <div class="hero-bar">
@@ -329,6 +376,27 @@
                 <button type="button" class="action-btn" id="cfgExportBtn">Exportar JSON</button>
                 <button type="button" class="action-btn" id="cfgResetBtn">Restablecer</button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel settings-card">
+          <div class="panel-head"><h2>Conexión LLM (Gemini / Orquestador)</h2><small>POR AGENTE</small></div>
+          <div class="settings-body">
+            <div class="form-row">
+              <label class="form-field"><span>Modelo Gemini por defecto</span>
+                <select id="cfgDefaultGemini">
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                  <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                  <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+                </select>
+              </label>
+              <label class="form-field"><span>Endpoint Orquestador (Local / VPS Hostinger)</span>
+                <input type="text" id="cfgOrchestratorUrl" placeholder="ej: http://127.0.0.1:8787">
+              </label>
+              <label class="form-field"><span>Gemini API Key (solo sesión local, opcional)</span>
+                <input type="password" id="cfgGeminiKey" placeholder="AIza... (no se guarda en disco)">
+              </label>
             </div>
           </div>
         </div>
@@ -393,8 +461,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="./models.js"></script>
-<script src="./js/data.js?v=20261222g"></script>
-<script src="./js/scene.js?v=20261222g"></script>
-<script src="./js/app.js?v=20261222g"></script>
+<script src="./js/data.js?v=20261222h"></script>
+<script src="./js/scene.js?v=20261222h"></script>
+<script src="./js/app.js?v=20261222h"></script>
 </body>
 </html>

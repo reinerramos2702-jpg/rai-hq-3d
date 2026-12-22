@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css?v=20261222h">
+  <link rel="stylesheet" href="./styles/app.css?v=20261222i">
 </head>
 <body>
 <div class="app-shell">
@@ -60,7 +60,12 @@
           <span>Buscar…</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <span class="env-pill"><i></i> DEMO · CONTRATOS v1.0</span>
+        <select class="operator-select" id="operatorSelect" aria-label="Operador activo">
+          <option value="Reiner · CEO">Reiner · CEO</option>
+          <option value="Sebas · CTO">Sebas · CTO</option>
+          <option value="Operador · L1">Operador · L1</option>
+        </select>
+        <span class="env-pill" id="envStatusPill"><i></i> DEMO · CONTRATOS v1.0</span>
         <button class="icon-btn" id="helpTop" title="Información del sistema" aria-label="Información">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.6 1.6c-1.2 1.1-2.1 1.5-2.1 3M12 17.5h.01"/></svg>
         </button>
@@ -311,8 +316,9 @@
           </div>
 
           <aside class="panel meeting-side">
-            <div class="panel-head"><h2>Cerebro & Artefactos</h2><small>SESIÓN</small></div>
+            <div class="panel-head"><h2>Cerebro & Artefactos</h2><small>VISOR INTEGRADO</small></div>
             <div class="settings-body" id="meetingArtifacts"></div>
+            <div class="artifact-preview" id="artifactPreview"></div>
           </aside>
         </div>
       </section>
@@ -392,7 +398,7 @@
                 </select>
               </label>
               <label class="form-field"><span>Endpoint Orquestador (Local / VPS Hostinger)</span>
-                <input type="text" id="cfgOrchestratorUrl" placeholder="ej: http://127.0.0.1:8787">
+                <input type="text" id="cfgOrchestratorUrl" placeholder="ej: http://127.0.0.1:8788">
               </label>
               <label class="form-field"><span>Gemini API Key (solo sesión local, opcional)</span>
                 <input type="password" id="cfgGeminiKey" placeholder="AIza... (no se guarda en disco)">
@@ -461,8 +467,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="./models.js"></script>
-<script src="./js/data.js?v=20261222h"></script>
-<script src="./js/scene.js?v=20261222h"></script>
-<script src="./js/app.js?v=20261222h"></script>
+<script src="./js/data.js?v=20261222i"></script>
+<script src="./js/scene.js?v=20261222i"></script>
+<script src="./js/app.js?v=20261222i"></script>
 </body>
 </html>

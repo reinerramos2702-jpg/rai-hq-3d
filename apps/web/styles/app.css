@@ -1925,6 +1925,59 @@ button:focus-visible, input:focus-visible {
   .meeting-layout { grid-template-columns: 1fr; }
 }
 
+.operator-select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-default);
+  background: rgba(16, 9, 27, 0.9);
+  color: var(--ink-primary);
+  font: 600 var(--text-xs) var(--font-mono);
+}
+
+.artifact-card {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+
+.artifact-card.active,
+.artifact-card:hover {
+  border-color: var(--gold-border);
+  background: rgba(221, 170, 83, 0.07);
+}
+
+.artifact-preview {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.artifact-doc-body {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: rgba(10, 6, 18, 0.72);
+  border: 1px solid var(--border-subtle);
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--ink-secondary);
+  white-space: pre-wrap;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.gate-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 #fallback {
   display: none;
   position: absolute;

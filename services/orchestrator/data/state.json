@@ -1,0 +1,33 @@
+{
+  "orders": [],
+  "tokenUsage": {
+    "gemini-2.5-pro": {
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "estCostUsd": 0
+    },
+    "gemini-2.5-flash": {
+      "calls": 1,
+      "inputTokens": 24,
+      "outputTokens": 32,
+      "estCostUsd": 0.000023
+    },
+    "gemini-2.5-flash-lite": {
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "estCostUsd": 0
+    }
+  },
+  "artifacts": [
+    {
+      "id": "art-sdd-00",
+      "type": "doc",
+      "title": "SDD 00 · Contrato de Integración",
+      "meta": "CEREBRO · docs/sdd/PLAN-MAESTRO-SDD.md",
+      "status": "APPROVED",
+      "content": "# SDD 00 · Contrato Común de Fábricas\n\n- Pisos 1–3: Estructura empresarial existente.\n- Piso 4: RAI Web Factory (`WEB-DIR-01`).\n- Piso 5: RAI Media Factory (`MEDIA-DIR-01`).\n- Regla: Sin duplicación de órdenes (`idempotency_key`)."
+    }
+  ]
+}

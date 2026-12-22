@@ -544,7 +544,7 @@ window.RAI_SCENE = (() => {
     const roofY = 17.0;
     box(scene, 25.8, 0.36, 15.6, materials.concrete, 0, roofY, 0);
     box(scene, 25.9, 0.1, 15.7, materials.dark, 0, roofY + 0.2, 0, false);
-    box(scene, 14, 0.06, 7.2, materials.wood, 0, roofY + 0.22, 0, false);
+    box(scene, 14, 0.06, 7.2, materials.wood, 0, roofY + 0.26, 0, false);
     for (const x of [-9, -6, -3, 0, 3, 6, 9]) box(scene, 0.09, 0.16, 13.6, materials.metal, x, roofY + 0.3, 0, false);
     for (const z of [-5.8, -2.9, 0, 2.9, 5.8]) box(scene, 19.8, 0.08, 0.08, materials.metal, 0, roofY + 0.38, z, false);
 

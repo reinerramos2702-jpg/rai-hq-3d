@@ -315,7 +315,7 @@ window.RAI_SCENE = (() => {
     g.position.set(x, y, z);
     cyl(g, 0.04, 0.22, 0.44, 6, material, 0, 0.22, 0, false);
     box(g, 0.48, 0.1, 0.46, material, 0, 0.48, 0, false);
-    box(g, 0.46, 0.56, 0.09, material, 0, 0.81, -0.19, false);
+    box(g, 0.46, 0.56, 0.09, material, 0, 0.81, 0.21, false);
     parent.add(g);
     return g;
   }
@@ -1123,18 +1123,166 @@ window.RAI_SCENE = (() => {
     });
   }
 
+  const sitClipCache = {};
+  const boneOf = (root, name) => root.getObjectByName(name) || root.getObjectByName(name.replace(/\./g, ''));
+
+  function poseClip(root, name, typing = false) {
+    const SEAT_TOP = 0.48, FLOOR = 0.02, BACK = 0.02, THIGH = 6;
+    const g = (root.parent && root.parent.parent) || root;
+    g.updateWorldMatrix(true, true);
+    const rq = new THREE.Quaternion();
+    root.getWorldQuaternion(rq);
+    const saved = new Map(), savedP = new Map();
+    root.traverse(o => { if (o.isBone) { saved.set(o, o.quaternion.clone()); savedP.set(o, o.position.clone()); } });
+    const hips = boneOf(root, 'Hips'), body = boneOf(root, 'Body') || hips;
+    const legB = ['L', 'R'].map(sd => ({ ul: boneOf(root, 'UpperLeg.' + sd), ll: boneOf(root, 'LowerLeg.' + sd), ft: boneOf(root, 'Foot.' + sd) }));
+    const ok = !!(hips && body && legB.every(l => l.ul && l.ll && l.ft));
+    const restore = () => { saved.forEach((q, b) => b.quaternion.copy(q)); savedP.forEach((p, b) => b.position.copy(p)); root.updateWorldMatrix(true, true); };
+    const childOf = b => b.children.find(c => c.isBone);
+    const setDir = (b, cur, want) => {
+      const delta = new THREE.Quaternion().setFromUnitVectors(cur.normalize(), want.normalize());
+      const bw = new THREE.Quaternion(); b.getWorldQuaternion(bw);
+      const pw = new THREE.Quaternion(); b.parent.getWorldQuaternion(pw);
+      b.quaternion.copy(pw.invert().multiply(delta.multiply(bw)));
+      b.updateWorldMatrix(false, true);
+    };
+    const aim = (bn, dir) => {
+      const b = boneOf(root, bn), c = b && childOf(b);
+      if (!b || !c || !b.parent) return;
+      b.updateWorldMatrix(true, true);
+      const bp = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+      const cp = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
+      const cur = cp.sub(bp);
+      if (cur.lengthSq() < 1e-10) return;
+      setDir(b, cur, new THREE.Vector3(...dir).normalize().applyQuaternion(rq));
+    };
+    const meshes = [];
+    root.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+    const subsets = meshes.map(m => {
+      const bi = m.skeleton.bones, si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, pelvis = [], foot = [];
+      for (let i = 0; i < si.count; i++) {
+        let best = 0, bw = -1;
+        for (let j = 0; j < 4; j++) { const w = sw.array[i * sw.itemSize + j]; if (w > bw) { bw = w; best = si.array[i * si.itemSize + j]; } }
+        const n = (bi[best] && bi[best].name) || '';
+        if (/^(Hips|UpperLeg)/.test(n)) pelvis.push(i);
+        else if (/^Foot|^Toe/.test(n)) foot.push(i);
+      }
+      return { m, pelvis, foot };
+    });
+    const v3 = new THREE.Vector3(), gInv = () => g.matrixWorld.clone().invert();
+    const measure = (key, zLo, zHi) => {
+      root.updateWorldMatrix(true, true);
+      const inv = gInv();
+      let minY = 1e9;
+      for (const s of subsets) {
+        s.m.skeleton.update();
+        for (const i of s[key]) {
+          s.m.boneTransform(i, v3);
+          v3.applyMatrix4(s.m.matrixWorld).applyMatrix4(inv);
+          if (v3.z < zLo || v3.z > zHi) continue;
+          if (v3.y < minY) minY = v3.y;
+        }
+      }
+      return minY;
+    };
+    const wp = b => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+    let hy = 0, footOff = 0, hipsRest = null, bodyRest = null;
+    if (ok) {
+      restore();
+      const inv = gInv();
+      hipsRest = wp(hips).applyMatrix4(inv);
+      bodyRest = wp(body).applyMatrix4(inv);
+      legB.forEach(l => { const fw = wp(l.ft); l.o = l.ll.worldToLocal(fw.clone()); l.L = fw.distanceTo(wp(l.ll)); });
+      footOff = measure('foot', -9, 9) - wp(legB[0].ft).applyMatrix4(inv).y;
+    }
+    const putBody = (y) => {
+      const t = new THREE.Vector3(bodyRest.x, bodyRest.y + (y - hipsRest.y), bodyRest.z + (BACK - hipsRest.z)).applyMatrix4(g.matrixWorld);
+      body.position.copy(body.parent.worldToLocal(t));
+      body.updateWorldMatrix(false, true);
+    };
+    const placeLegs = () => {
+      const t = Math.tan(THIGH * Math.PI / 180);
+      aim('UpperLeg.L', [0.07, -t, 1]);
+      aim('UpperLeg.R', [-0.07, -t, 1]);
+      const inv = gInv();
+      for (const l of legB) {
+        l.ll.updateWorldMatrix(true, true);
+        const kw = wp(l.ll), kg = kw.clone().applyMatrix4(inv);
+        const fy = FLOOR - footOff, drop = kg.y - fy, back = Math.sqrt(Math.max(0, l.L * l.L - drop * drop));
+        const fW = new THREE.Vector3(kg.x, fy, kg.z + back).applyMatrix4(g.matrixWorld);
+        setDir(l.ll, l.o.clone().transformDirection(l.ll.matrixWorld), fW.clone().sub(kw));
+        l.ft.position.copy(l.ft.parent.worldToLocal(fW));
+        l.ft.updateWorldMatrix(false, true);
+      }
+    };
+    if (ok) {
+      restore();
+      hy = hipsRest.y - 0.28;
+      putBody(hy);
+      placeLegs();
+      for (let k = 0; k < 3; k++) {
+        const bot = measure('pelvis', BACK - 0.2, BACK + 0.22);
+        if (bot > 1e8) break;
+        hy += SEAT_TOP - bot;
+        putBody(hy);
+        placeLegs();
+      }
+    }
+    const keepQ = new Map(), keepP = new Map();
+    if (ok) {
+      saved.forEach((q, b) => { if (!b.quaternion.equals(q)) keepQ.set(b, b.quaternion.clone()); });
+      [body, legB[0].ft, legB[1].ft].forEach(b => keepP.set(b, b.position.clone()));
+    }
+    const snap = () => { const m = new Map(); saved.forEach((q, b) => { if (!b.quaternion.equals(q)) m.set(b, b.quaternion.clone()); }); return m; };
+    const build = (armY) => {
+      restore();
+      if (ok) {
+        keepQ.forEach((q, b) => b.quaternion.copy(q));
+        keepP.forEach((p, b) => b.position.copy(p));
+        root.updateWorldMatrix(true, true);
+      }
+      if (typing) {
+        aim('UpperArm.L', [0.2, -0.8, 0.58]); aim('UpperArm.R', [-0.2, -0.8, 0.58]);
+        aim('LowerArm.L', [-0.2, armY, 1]); aim('LowerArm.R', [0.2, armY, 1]);
+      } else {
+        aim('UpperArm.L', [0.14, -0.92, 0.3]); aim('UpperArm.R', [-0.14, -0.92, 0.3]);
+        aim('LowerArm.L', [-0.12, -0.35, 1]); aim('LowerArm.R', [0.12, -0.35, 1]);
+      }
+      return { q: snap() };
+    };
+    const A = build(-0.08), B = typing ? build(0.06) : null;
+    restore();
+    const tracks = [];
+    A.q.forEach((qa, b) => {
+      const r = saved.get(b), qb = (B && B.q.get(b)) || qa;
+      tracks.push(typing
+        ? new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, [0, 0.18, 0.36], [...qa.toArray(), ...qb.toArray(), ...qa.toArray()])
+        : new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, [0, 0.4], [...r.toArray(), ...qa.toArray()]));
+    });
+    keepP.forEach((p1v, b) => {
+      const p0 = savedP.get(b).toArray(), p1 = p1v.toArray();
+      tracks.push(new THREE.VectorKeyframeTrack(`${b.name}.position`, typing ? [0, 0.36] : [0, 0.4], typing ? [...p1, ...p1] : [...p0, ...p1]));
+    });
+    return new THREE.AnimationClip(name, typing ? 0.36 : 0.4, tracks);
+  }
+
   function setAgentAnimation(agent) {
     const o = agent3D[agent.id];
     if (!o || !o.mixer) return;
-    const wanted = agent.state === 'RUNNING' ? 'Interact' : agent.state === 'WAITING_APPROVAL' ? 'Idle_Neutral' : 'Idle';
+    const wanted = agent.state === 'RUNNING' ? 'TypingPose' : 'SitPose';
     const action = o.actions[wanted] || o.actions.Idle || Object.values(o.actions)[0];
     if (!action || o.currentAction === wanted) return;
     const old = o.actions[o.currentAction];
     action.reset();
-    action.setLoop(THREE.LoopRepeat);
-    action.clampWhenFinished = false;
-    action.fadeIn(0.35).play();
-    if (old && old !== action) old.fadeOut(0.35);
+    if (wanted === 'TypingPose') {
+      action.setLoop(THREE.LoopRepeat);
+      action.clampWhenFinished = false;
+    } else {
+      action.setLoop(THREE.LoopOnce);
+      action.clampWhenFinished = true;
+    }
+    action.fadeIn(0.25).play();
+    if (old && old !== action) old.fadeOut(0.25);
     o.currentAction = wanted;
   }
 
@@ -1144,11 +1292,11 @@ window.RAI_SCENE = (() => {
     const cx = [-8, 0, 8][d.col];
     const team = agents.filter(a => a.dept === agent.dept);
     const slot = team.indexOf(agent);
-    const slots = [[-2.25, -2.95], [2.25, -2.95], [-2.25, 1.1], [2.25, 1.1]];
+    const slots = [[-2.25, -2.88], [2.25, -2.88], [-2.25, 1.17], [2.25, 1.17]];
     const p = slots[slot % 4] || [0, 0];
 
     const group = new THREE.Group();
-    group.position.set(cx + p[0], -0.18, p[1]);
+    group.position.set(cx + p[0], 0.05, p[1]);
     group.userData.agentId = agent.id;
 
     const model = source ? THREE.SkeletonUtils.clone(source.scene) : fallbackAvatar(agent);
@@ -1174,21 +1322,33 @@ window.RAI_SCENE = (() => {
     group.add(selection);
 
     const marker = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: status }));
-    marker.position.set(0.28, 2.18, 0);
+    marker.position.set(0.28, 1.78, 0);
     group.add(marker);
 
     const label = makeLabelSprite(agent);
+    label.position.y = 2.05;
     group.add(label);
     floorGroups[d.floor].add(group);
 
     const mixer = source ? new THREE.AnimationMixer(model) : null;
     const actions = {};
-    if (source) source.animations.forEach(clip => { actions[clip.name] = mixer.clipAction(clip); });
+    if (source) {
+      source.animations.forEach(clip => { actions[clip.name] = mixer.clipAction(clip); });
+      if (!sitClipCache[agent.model]) {
+        sitClipCache[agent.model] = {
+          SitPose: poseClip(model, 'SitPose', false),
+          TypingPose: poseClip(model, 'TypingPose', true)
+        };
+      }
+      actions.SitPose = mixer.clipAction(sitClipCache[agent.model].SitPose);
+      actions.TypingPose = mixer.clipAction(sitClipCache[agent.model].TypingPose);
+    }
 
-    const home = new THREE.Vector3(cx + p[0], -0.18, p[1]);
+    const home = new THREE.Vector3(cx + p[0], 0.05, p[1]);
     agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve: null, home, phase: agent.index * 0.091, currentAction: '', walk: false, baseY: floor, floorGroup: floorGroups[d.floor] };
     model.traverse(node => { if (node.isSkinnedMesh || node.isMesh) pickMeshes.push(node); });
     setAgentAnimation(agent);
+    if (mixer) mixer.update(0.45);
   }
 
   function buildCommunication() {
@@ -1381,7 +1541,7 @@ window.RAI_SCENE = (() => {
           o.group.position.copy(_tmpVec);
           o.model.rotation.y = Math.atan2(_tmpTan.x, _tmpTan.z);
         } else {
-          o.group.position.y = -0.18 + Math.sin(t * 1.7 + o.phase) * 0.012;
+          o.group.position.y = 0.05;
         }
         o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
       }

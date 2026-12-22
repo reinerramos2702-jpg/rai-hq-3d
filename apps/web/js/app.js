@@ -298,6 +298,11 @@
     $('#flowsBtn').classList.toggle('active', on);
     toast(on ? 'Flujos visuales activados' : 'Flujos visuales ocultos');
   });
+  $('#atmoBtn').addEventListener('click', () => {
+    const mode = window.RAI_SCENE.toggleAtmosphere();
+    $('#atmoBtn').classList.toggle('active', mode === 'dusk');
+    toast(mode === 'dusk' ? 'Atmósfera: Crepúsculo dorado' : 'Atmósfera: Noche ejecutiva');
+  });
   $('#rotateBtn').addEventListener('click', () => {
     const on = window.RAI_SCENE.toggleRotate();
     $('#rotateBtn').classList.toggle('active', on);

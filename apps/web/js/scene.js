@@ -34,6 +34,10 @@ window.RAI_SCENE = (() => {
   let gyroRing1 = null;
   let gyroRing2 = null;
   let coreHolo = null;
+  let skyDome = null;
+  let sunLight = null;
+  let hemiLight = null;
+  let atmosphereMode = 'night';
   const floorGroups = {};
   const agent3D = {};
   const pickMeshes = [];
@@ -606,6 +610,38 @@ window.RAI_SCENE = (() => {
       sphere(scene, 0.09, mat('#f1d28a', 0.3, 0.1, { emissive: '#e2b65d', emissiveIntensity: 1.2 }), x, 1.1, 13.2, [1, 1, 1], 12);
     }
 
+    // Minimalist wood & concrete plaza benches beside reflecting pools
+    for (const bx of [-4.6, 4.6]) {
+      box(scene, 0.55, 0.34, 2.2, mat('#1e2938', 0.7), bx, 0.05, 11.4);
+      box(scene, 0.6, 0.07, 2.25, materials.wood, bx, 0.25, 11.4);
+    }
+
+    // Rooftop glass balustrades & vertical golden beacon beam
+    const roofBalY = 17.68;
+    for (const z of [7.65, -7.65]) {
+      const rGlass = new THREE.Mesh(new THREE.BoxGeometry(25.4, 0.95, 0.045), materials.glass);
+      rGlass.position.set(0, roofBalY, z);
+      scene.add(rGlass);
+      box(scene, 25.5, 0.045, 0.07, materials.metal, 0, roofBalY + 0.48, z, false);
+    }
+    for (const x of [-12.7, 12.7]) {
+      const sGlass = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.95, 15.3), materials.glass);
+      sGlass.position.set(x, roofBalY, 0);
+      scene.add(sGlass);
+      box(scene, 0.07, 0.045, 15.4, materials.metal, x, roofBalY + 0.48, 0, false);
+    }
+    const beacon = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.35, 16, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#e8c97a', transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beacon.position.set(0, 26.5, 0);
+    scene.add(beacon);
+
+    // Column uplight accents on front facade
+    for (const x of [-12, -4, 4, 12]) {
+      box(scene, 0.42, 0.05, 0.42, mat('#f4d28b', 0.2, 0.1, { emissive: '#e6b85c', emissiveIntensity: 0.9 }), x, -0.1, 7.15, false, false);
+    }
+
     // Distant urban skyline silhouette for depth and architectural scale
     const towerMat = mat('#0d1422', 0.85, 0.15);
     const towers = [
@@ -804,13 +840,40 @@ window.RAI_SCENE = (() => {
     });
   }
 
+  function makeSkyTexture(mode) {
+    return canvasTexture((g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      if (mode === 'dusk') {
+        grad.addColorStop(0, '#0a1022');
+        grad.addColorStop(0.55, '#1b2645');
+        grad.addColorStop(0.85, '#3b2e42');
+        grad.addColorStop(1, '#1a1a28');
+      } else {
+        grad.addColorStop(0, '#050811');
+        grad.addColorStop(0.6, '#0a1222');
+        grad.addColorStop(0.88, '#132036');
+        grad.addColorStop(1, '#09101b');
+      }
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    }, 64, 256);
+  }
+
   function buildEnvironment() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color('#09101b');
-    scene.fog = new THREE.FogExp2('#09101b', 0.0075);
+    scene.fog = new THREE.FogExp2('#09101b', 0.0068);
 
-    scene.add(new THREE.HemisphereLight('#dbe8f5', '#18202c', 1.05));
-    const sun = new THREE.DirectionalLight('#ffe8c6', 2.25);
+    skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(125, 32, 20),
+      new THREE.MeshBasicMaterial({ map: makeSkyTexture('night'), side: THREE.BackSide, depthWrite: false })
+    );
+    scene.add(skyDome);
+
+    hemiLight = new THREE.HemisphereLight('#dbe8f5', '#18202c', 1.05);
+    scene.add(hemiLight);
+    sunLight = new THREE.DirectionalLight('#ffe8c6', 2.25);
+    const sun = sunLight;
     sun.position.set(-22, 30, 24);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -1117,6 +1180,30 @@ window.RAI_SCENE = (() => {
       paused = !paused;
       if (controls) controls.autoRotate = autoRotate && !paused;
       return paused;
+    },
+    toggleAtmosphere() {
+      atmosphereMode = atmosphereMode === 'night' ? 'dusk' : 'night';
+      const isDusk = atmosphereMode === 'dusk';
+      if (scene) {
+        const bg = isDusk ? '#192138' : '#09101b';
+        scene.background.set(bg);
+        if (scene.fog) scene.fog.color.set(bg);
+      }
+      if (skyDome) {
+        skyDome.material.map?.dispose?.();
+        skyDome.material.map = makeSkyTexture(atmosphereMode);
+        skyDome.material.needsUpdate = true;
+      }
+      if (sunLight) {
+        sunLight.color.set(isDusk ? '#ffbe7b' : '#ffe8c6');
+        sunLight.intensity = isDusk ? 2.75 : 2.25;
+        sunLight.position.set(isDusk ? -30 : -22, isDusk ? 18 : 30, isDusk ? 26 : 24);
+      }
+      if (hemiLight) {
+        hemiLight.color.set(isDusk ? '#f5d2b8' : '#dbe8f5');
+        hemiLight.intensity = isDusk ? 1.2 : 1.05;
+      }
+      return atmosphereMode;
     },
     isReady: () => sceneReady
   };

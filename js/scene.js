@@ -30,6 +30,10 @@ window.RAI_SCENE = (() => {
 
   let liftCar = null;
   let ambientParticles = null;
+  let roofCrystal = null;
+  let gyroRing1 = null;
+  let gyroRing2 = null;
+  let coreHolo = null;
   const floorGroups = {};
   const agent3D = {};
   const pickMeshes = [];
@@ -240,14 +244,43 @@ window.RAI_SCENE = (() => {
   function addDesk(parent, x, y, z, color, woodMat, darkMat, metalMat) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
-    box(g, 1.65, 0.11, 0.82, woodMat, 0, 0.83, 0);
-    for (const sx of [-0.69, 0.69]) for (const sz of [-0.31, 0.31]) box(g, 0.055, 0.78, 0.055, metalMat, sx, 0.4, sz);
-    box(g, 0.88, 0.58, 0.065, darkMat, 0, 1.2, -0.27);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.48), new THREE.MeshBasicMaterial({ map: makeScreenTexture('RAI', color) }));
-    screen.position.set(0, 1.2, -0.23);
+    // Executive tabletop with dark chamfered trim
+    box(g, 1.72, 0.08, 0.86, woodMat, 0, 0.84, 0);
+    box(g, 1.74, 0.03, 0.88, darkMat, 0, 0.8, 0, false);
+    for (const sx of [-0.74, 0.74]) {
+      for (const sz of [-0.32, 0.32]) box(g, 0.05, 0.78, 0.05, metalMat, sx, 0.4, sz);
+      box(g, 0.05, 0.05, 0.68, metalMat, sx, 0.03, 0, false);
+    }
+    // Primary ultrawide monitor + angled secondary display
+    box(g, 0.06, 0.24, 0.05, metalMat, 0, 0.98, -0.32, false);
+    box(g, 0.94, 0.52, 0.045, darkMat, 0, 1.22, -0.28);
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.88, 0.45),
+      new THREE.MeshBasicMaterial({ map: makeScreenTexture('RAI', color) })
+    );
+    screen.position.set(0, 1.22, -0.254);
     g.add(screen);
-    box(g, 0.55, 0.035, 0.22, darkMat, 0, 0.91, 0.2, false);
-    addChair(g, 0, 0, 0.8, mat('#263244', 0.6, 0.25));
+
+    const sideMon = new THREE.Group();
+    sideMon.position.set(0.62, 1.18, -0.2);
+    sideMon.rotation.y = -0.38;
+    box(sideMon, 0.46, 0.36, 0.04, darkMat, 0, 0, 0);
+    const sideScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.42, 0.31),
+      new THREE.MeshBasicMaterial({ map: makeScreenTexture('SYS', color) })
+    );
+    sideScreen.position.set(0, 0, 0.022);
+    sideMon.add(sideScreen);
+    g.add(sideMon);
+
+    // Desk pad, keyboard & warm architect lamp
+    box(g, 0.68, 0.012, 0.28, mat('#151d29', 0.85), 0, 0.886, 0.14, false);
+    box(g, 0.44, 0.018, 0.14, metalMat, 0, 0.896, 0.14, false);
+    cyl(g, 0.07, 0.08, 0.03, 12, metalMat, -0.66, 0.895, -0.22, false);
+    cyl(g, 0.014, 0.014, 0.36, 8, metalMat, -0.66, 1.08, -0.22, false);
+    box(g, 0.18, 0.035, 0.08, mat('#f4d28b', 0.2, 0.1, { emissive: '#e8bd6b', emissiveIntensity: 1.1 }), -0.6, 1.25, -0.18, false, false);
+
+    addChair(g, 0, 0, 0.82, mat('#222c3c', 0.55, 0.28));
     parent.add(g);
   }
 
@@ -327,6 +360,15 @@ window.RAI_SCENE = (() => {
         const [dx, dz] = slots[i];
         addDesk(floorGroup, cx + dx, 0.05, dz - 0.9, color, wood, dark, metal);
       });
+      if (code === 'CORE') {
+        cyl(floorGroup, 0.75, 0.85, 0.14, 24, dark, cx, 0.12, 4.1, false);
+        coreHolo = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.42, 0),
+          new THREE.MeshStandardMaterial({ color: '#a28be5', emissive: '#7f66d9', emissiveIntensity: 0.9, wireframe: true })
+        );
+        coreHolo.position.set(cx, 1.15, 4.1);
+        floorGroup.add(coreHolo);
+      }
       addPlant(floorGroup, cx - 3.2, 0.05, 4.7, 0.62);
       addPlant(floorGroup, cx + 3.2, 0.05, -4.6, 0.55);
     } else {
@@ -350,12 +392,26 @@ window.RAI_SCENE = (() => {
     scene.add(g);
 
     const { concrete, metal, glass, wood, dark, accent } = materials;
-    box(g, 24.7, 0.34, 14.6, concrete, 0, -0.12, 0);
-    box(g, 24.8, 0.07, 14.72, metal, 0, 0.08, 0, false);
+    // Cantilevered architectural slab + warm soffit LED strip
+    box(g, 25.4, 0.34, 15.2, concrete, 0, -0.12, 0);
+    box(g, 25.5, 0.08, 15.3, dark, 0, 0.08, 0, false);
+    const soffitLed = mat('#f3d48c', 0.2, 0.1, { emissive: '#e3b85e', emissiveIntensity: 0.7 });
+    box(g, 24.4, 0.03, 0.06, soffitLed, 0, -0.29, 7.35, false, false);
 
+    // Structural steel columns with base & capital collars
     for (const x of [-12, -4, 4, 12]) {
-      box(g, 0.22, 3.8, 0.22, metal, x, 1.95, 6.95);
-      box(g, 0.22, 3.8, 0.22, metal, x, 1.95, -6.95);
+      for (const z of [6.95, -6.95]) {
+        box(g, 0.24, 3.85, 0.24, metal, x, 1.95, z);
+        box(g, 0.34, 0.12, 0.34, dark, x, 0.16, z, false);
+        box(g, 0.34, 0.12, 0.34, dark, x, 3.68, z, false);
+      }
+    }
+
+    // East/West architectural brise-soleil louvers
+    for (const sx of [-12.22, 12.22]) {
+      for (let ly = 0.75; ly <= 3.15; ly += 0.6) {
+        box(g, 0.18, 0.045, 13.4, dark, sx, ly, 0, false);
+      }
     }
 
     for (let i = 0; i < 3; i++) {
@@ -436,44 +492,71 @@ window.RAI_SCENE = (() => {
     materials.metal = mat('#77899c', 0.32, 0.72);
     materials.accent = mat('#d8b45c', 0.28, 0.62, { emissive: '#7a571e', emissiveIntensity: 0.18 });
     materials.glass = new THREE.MeshPhysicalMaterial({
-      color: '#a9cce4', transparent: true, opacity: 0.105, roughness: 0.12,
-      metalness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.12, side: THREE.DoubleSide, depthWrite: false
+      color: '#a9cce4', transparent: true, opacity: 0.095, roughness: 0.06,
+      metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.06, side: THREE.DoubleSide, depthWrite: false
     });
 
-    box(scene, 30, 0.62, 19, mat('#151e2b', 0.68, 0.34), 0, -0.53, 0);
-    box(scene, 30.2, 0.07, 19.2, materials.accent, 0, -0.84, 0, false, false);
-    box(scene, 29.4, 0.12, 18.4, mat('#273548', 0.6, 0.28), 0, -0.2, 0, false);
+    // Architectural stepped podium & illuminated forecourt
+    box(scene, 32, 0.62, 21, mat('#131b28', 0.65, 0.35), 0, -0.53, 0);
+    box(scene, 32.3, 0.07, 21.3, materials.accent, 0, -0.84, 0, false, false);
+    box(scene, 30.2, 0.14, 19.2, mat('#233042', 0.58, 0.28), 0, -0.19, 0, false);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), mat('#0b111b', 0.98, 0));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), mat('#080d16', 0.96, 0.04));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.88;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    box(scene, 13, 0.08, 4.8, mat('#252f3d', 0.9), 0, -0.12, 11.3, false);
-    for (const x of [-4.3, 4.3]) box(scene, 0.22, 3.5, 0.24, materials.metal, x, 1.42, 7.35);
-    box(scene, 8.8, 0.2, 0.28, materials.metal, 0, 3.12, 7.35);
+    // Grand entrance walkway + twin reflecting water pools
+    box(scene, 7.6, 0.1, 7.2, mat('#253142', 0.85, 0.1), 0, -0.14, 11.4, false);
+    const poolWater = new THREE.MeshPhysicalMaterial({
+      color: '#0e2438', roughness: 0.05, metalness: 0.15, clearcoat: 1.0, clearcoatRoughness: 0.04
+    });
+    for (const px of [-7.8, 7.8]) {
+      box(scene, 6.2, 0.14, 5.8, mat('#1b2636', 0.7), px, -0.22, 11.4, false);
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 5.4), poolWater);
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(px, -0.14, 11.4);
+      scene.add(water);
+      box(scene, 5.6, 0.02, 0.04, mat('#69c8ca', 0.2, 0.1, { emissive: '#69c8ca', emissiveIntensity: 0.7 }), px, -0.13, 8.9, false, false);
+    }
+    // Entrance steps with warm LED risers
+    for (let s = 0; s < 3; s++) {
+      box(scene, 7.8 + s * 0.4, 0.12, 0.55, mat('#2a374a', 0.75), 0, -0.2 - s * 0.16, 14.9 + s * 0.55, false);
+      box(scene, 7.6 + s * 0.4, 0.02, 0.04, mat('#f0cf88', 0.2, 0.1, { emissive: '#e0b35a', emissiveIntensity: 0.8 }), 0, -0.25 - s * 0.16, 15.16 + s * 0.55, false, false);
+    }
+
+    for (const x of [-4.3, 4.3]) box(scene, 0.24, 3.6, 0.26, materials.metal, x, 1.45, 7.35);
+    box(scene, 9.0, 0.22, 0.32, materials.metal, 0, 3.16, 7.35);
 
     [1, 2, 3, 4].forEach(buildFloor);
 
+    // Rooftop terrace, skylight dome, pergola & animated RAI Gyro-Core
     const roofY = 17.0;
-    box(scene, 25.2, 0.35, 15.1, materials.concrete, 0, roofY, 0);
-    for (const x of [-9, -6, -3, 0, 3, 6, 9]) box(scene, 0.09, 0.15, 13.4, materials.metal, x, roofY + 0.25, 0, false);
-    for (const z of [-5.8, -2.9, 0, 2.9, 5.8]) box(scene, 19.5, 0.08, 0.08, materials.metal, 0, roofY + 0.34, z, false);
+    box(scene, 25.8, 0.36, 15.6, materials.concrete, 0, roofY, 0);
+    box(scene, 25.9, 0.1, 15.7, materials.dark, 0, roofY + 0.2, 0, false);
+    box(scene, 14, 0.06, 7.2, materials.wood, 0, roofY + 0.22, 0, false);
+    for (const x of [-9, -6, -3, 0, 3, 6, 9]) box(scene, 0.09, 0.16, 13.6, materials.metal, x, roofY + 0.3, 0, false);
+    for (const z of [-5.8, -2.9, 0, 2.9, 5.8]) box(scene, 19.8, 0.08, 0.08, materials.metal, 0, roofY + 0.38, z, false);
 
-    const crystal = new THREE.Mesh(
+    cyl(scene, 2.2, 2.5, 0.22, 32, materials.dark, 0, roofY + 0.28, 0, false);
+    roofCrystal = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.05, 0),
-      new THREE.MeshStandardMaterial({ color: '#d8b45c', metalness: 0.86, roughness: 0.18, emissive: '#76551e', emissiveIntensity: 0.35 })
+      new THREE.MeshStandardMaterial({ color: '#e6c26e', metalness: 0.9, roughness: 0.14, emissive: '#8c6622', emissiveIntensity: 0.45 })
     );
-    crystal.position.set(0, 18.5, 0);
-    crystal.rotation.set(0.35, 0.45, 0.2);
-    crystal.castShadow = true;
-    scene.add(crystal);
+    roofCrystal.position.set(0, 18.85, 0);
+    roofCrystal.castShadow = true;
+    scene.add(roofCrystal);
 
-    const crystalRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.035, 8, 64), materials.accent);
-    crystalRing.rotation.x = Math.PI / 2;
-    crystalRing.position.set(0, 17.7, 0);
-    scene.add(crystalRing);
+    gyroRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.038, 10, 64), materials.accent);
+    gyroRing1.position.set(0, 18.85, 0);
+    gyroRing1.rotation.x = Math.PI / 3;
+    scene.add(gyroRing1);
+
+    gyroRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.028, 10, 64), materials.metal);
+    gyroRing2.position.set(0, 18.85, 0);
+    gyroRing2.rotation.y = Math.PI / 4;
+    scene.add(gyroRing2);
 
     const logoTex = canvasTexture((g, w, h) => {
       g.fillStyle = 'rgba(10,16,26,.98)';
@@ -522,6 +605,20 @@ window.RAI_SCENE = (() => {
       cyl(scene, 0.06, 0.08, 1.2, 10, mat('#313f50', 0.5, 0.5), x, 0.48, 13.2);
       sphere(scene, 0.09, mat('#f1d28a', 0.3, 0.1, { emissive: '#e2b65d', emissiveIntensity: 1.2 }), x, 1.1, 13.2, [1, 1, 1], 12);
     }
+
+    // Distant urban skyline silhouette for depth and architectural scale
+    const towerMat = mat('#0d1422', 0.85, 0.15);
+    const towers = [
+      [-42, -36, 9, 28, 9], [-28, -42, 11, 36, 10], [-10, -48, 13, 24, 10],
+      [14, -46, 10, 42, 11], [34, -38, 12, 30, 10], [48, -22, 9, 22, 9],
+      [-48, -14, 10, 20, 10], [-46, 14, 8, 18, 9], [46, 12, 10, 25, 10],
+      [38, 32, 9, 16, 8], [-38, 34, 10, 19, 9]
+    ];
+    towers.forEach(([tx, tz, tw, th, td], idx) => {
+      box(scene, tw, th, td, towerMat, tx, th / 2 - 0.88, tz, false, false);
+      const bandColor = idx % 2 === 0 ? '#5f7b9c' : '#9c834d';
+      box(scene, tw + 0.1, 0.18, td + 0.1, mat(bandColor, 0.4, 0.2, { emissive: bandColor, emissiveIntensity: 0.35 }), tx, th - 1.6, tz, false, false);
+    });
   }
 
   function makeLabelSprite(agent) {
@@ -859,6 +956,17 @@ window.RAI_SCENE = (() => {
         o.marker.material.color.set(statusColor(a));
       }
       if (liftCar) liftCar.position.y = 0.6 + (Math.sin(t * 0.24) + 1) * 7.2;
+      if (roofCrystal) {
+        roofCrystal.rotation.y = t * 0.45;
+        roofCrystal.position.y = 18.85 + Math.sin(t * 1.6) * 0.14;
+      }
+      if (gyroRing1) { gyroRing1.rotation.z = t * 0.35; gyroRing1.rotation.y = t * 0.22; }
+      if (gyroRing2) { gyroRing2.rotation.x = -t * 0.28; gyroRing2.rotation.z = t * 0.18; }
+      if (coreHolo) {
+        coreHolo.rotation.y = t * 0.7;
+        coreHolo.rotation.x = t * 0.35;
+        coreHolo.position.y = 1.15 + Math.sin(t * 2.1) * 0.08;
+      }
       commPackets.forEach(p => {
         const u = (t * p.speed + p.phase) % 1;
         p.mesh.position.copy(p.curve.getPointAt(u));

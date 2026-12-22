@@ -129,6 +129,18 @@ window.RAI_SCENE = (() => {
     return t;
   }
 
+  function makeForestGroundTexture() {
+    return canvasTexture((g, w, h) => {
+      g.fillStyle = '#0d261b';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2400; i++) {
+        const shade = i % 3 === 0 ? '28,74,52' : i % 3 === 1 ? '18,52,37' : '11,30,22';
+        g.fillStyle = `rgba(${shade},${0.25 + (i % 5) * 0.1})`;
+        g.fillRect((i * 73) % w, (i * 137) % h, 2 + (i % 3), 2 + (i % 4));
+      }
+    }, 256, 256);
+  }
+
   function makeConcreteTexture() {
     return canvasTexture((g, w, h) => {
       g.fillStyle = '#8c9297';
@@ -221,12 +233,13 @@ window.RAI_SCENE = (() => {
   const treeBranchGeo = new THREE.CylinderGeometry(0.05, 0.09, 1.0, 6);
   const treeCrownGeo = new THREE.DodecahedronGeometry(0.85, 1);
   const cypressGeo = new THREE.ConeGeometry(0.75, 2.8, 7);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c4332', roughness: 0.9, metalness: 0.02 });
+  const trunkMat = new THREE.MeshLambertMaterial({ color: '#5c4332' });
+  const rockMat = new THREE.MeshLambertMaterial({ color: '#2c3540' });
   const leafMats = [
-    new THREE.MeshStandardMaterial({ color: '#1f5e4a', roughness: 0.85, metalness: 0.02 }),
-    new THREE.MeshStandardMaterial({ color: '#2b7a5e', roughness: 0.82, metalness: 0.02 }),
-    new THREE.MeshStandardMaterial({ color: '#399370', roughness: 0.8, metalness: 0.02 }),
-    new THREE.MeshStandardMaterial({ color: '#184a3c', roughness: 0.88, metalness: 0.02 })
+    new THREE.MeshLambertMaterial({ color: '#1b5a44' }),
+    new THREE.MeshLambertMaterial({ color: '#267556' }),
+    new THREE.MeshLambertMaterial({ color: '#348e68' }),
+    new THREE.MeshLambertMaterial({ color: '#144434' })
   ];
 
   function addTree(parent, x, z, scale = 1, y = -0.88) {
@@ -554,17 +567,23 @@ window.RAI_SCENE = (() => {
     box(scene, 32.3, 0.07, 21.3, materials.accent, 0, -0.84, 0, false, false);
     box(scene, 30.2, 0.14, 19.2, mat('#25183c', 0.55, 0.3), 0, -0.19, 0, false);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat('#0c241a', 0.96, 0.02));
+    const forestTex = makeForestGroundTexture();
+    forestTex.wrapS = forestTex.wrapT = THREE.RepeatWrapping;
+    forestTex.repeat.set(24, 24);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, 240),
+      new THREE.MeshLambertMaterial({ color: '#ffffff', map: forestTex })
+    );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.88;
     scene.add(ground);
 
     // Organic grass meadow clearings around the campus
-    const meadowGeo = new THREE.CircleGeometry(1, 18);
+    const meadowGeo = new THREE.CircleGeometry(1, 16);
     const meadowMats = [
-      mat('#133828', 0.96, 0.01),
-      mat('#184530', 0.96, 0.01),
-      mat('#0f2d20', 0.96, 0.01)
+      new THREE.MeshLambertMaterial({ color: '#143c2a' }),
+      new THREE.MeshLambertMaterial({ color: '#1a4b34' }),
+      new THREE.MeshLambertMaterial({ color: '#103122' })
     ];
     for (let m = 0; m < 16; m++) {
       const ang = (m / 16) * Math.PI * 2 + 0.2;
@@ -771,54 +790,85 @@ window.RAI_SCENE = (() => {
 
     const dummy = new THREE.Object3D();
 
-    // 1. 96 Instanced Pine Trees (4 draw calls total!)
-    const pineCount = 96;
+    // 1. 135 Instanced 4-Tier Pine Trees (5 draw calls total!)
+    const pineCount = 135;
     const trunkInst = new THREE.InstancedMesh(treeTrunkGeo, trunkMat, pineCount);
     const tier1Inst = new THREE.InstancedMesh(cypressGeo, leafMats[3], pineCount);
     const tier2Inst = new THREE.InstancedMesh(cypressGeo, leafMats[0], pineCount);
     const tier3Inst = new THREE.InstancedMesh(cypressGeo, leafMats[1], pineCount);
+    const tier4Inst = new THREE.InstancedMesh(cypressGeo, leafMats[2], pineCount);
 
     let placed = 0;
     let guard = 0;
-    while (placed < pineCount && guard < 800) {
+    while (placed < pineCount && guard < 1100) {
       guard++;
       const angle = rand() * Math.PI * 2;
-      const radius = 19 + rand() * 52;
+      const radius = 18 + rand() * 56;
       const x = Math.cos(angle) * radius - 5;
       const z = Math.sin(angle) * radius;
       if (isClearZone(x, z)) continue;
 
-      const s = 0.85 + rand() * 1.15;
+      const s = 0.85 + rand() * 1.3;
       const rotY = rand() * Math.PI * 2;
+      const tiltX = (rand() - 0.5) * 0.05;
+      const tiltZ = (rand() - 0.5) * 0.05;
 
-      dummy.position.set(x, -0.88 + 0.55 * s, z);
-      dummy.rotation.set(0, rotY, 0);
-      dummy.scale.set(s * 0.85, s * 0.7, s * 0.85);
+      dummy.position.set(x, -0.88 + 0.58 * s, z);
+      dummy.rotation.set(tiltX, rotY, tiltZ);
+      dummy.scale.set(s * 0.85, s * 0.78, s * 0.85);
       dummy.updateMatrix();
       trunkInst.setMatrixAt(placed, dummy.matrix);
 
-      dummy.position.set(x, -0.88 + 1.65 * s, z);
-      dummy.scale.set(s * 1.15, s * 1.05, s * 1.15);
+      dummy.position.set(x, -0.88 + 1.6 * s, z);
+      dummy.scale.set(s * 1.2, s * 1.05, s * 1.2);
       dummy.updateMatrix();
       tier1Inst.setMatrixAt(placed, dummy.matrix);
 
-      dummy.position.set(x, -0.88 + 2.65 * s, z);
-      dummy.scale.set(s * 0.92, s * 0.95, s * 0.92);
+      dummy.position.set(x, -0.88 + 2.55 * s, z);
+      dummy.scale.set(s * 0.96, s * 0.95, s * 0.96);
       dummy.updateMatrix();
       tier2Inst.setMatrixAt(placed, dummy.matrix);
 
-      dummy.position.set(x, -0.88 + 3.55 * s, z);
-      dummy.scale.set(s * 0.68, s * 0.85, s * 0.68);
+      dummy.position.set(x, -0.88 + 3.4 * s, z);
+      dummy.scale.set(s * 0.74, s * 0.86, s * 0.74);
       dummy.updateMatrix();
       tier3Inst.setMatrixAt(placed, dummy.matrix);
 
+      dummy.position.set(x, -0.88 + 4.1 * s, z);
+      dummy.scale.set(s * 0.5, s * 0.75, s * 0.5);
+      dummy.updateMatrix();
+      tier4Inst.setMatrixAt(placed, dummy.matrix);
+
       placed++;
     }
-    [trunkInst, tier1Inst, tier2Inst, tier3Inst].forEach(inst => {
+    [trunkInst, tier1Inst, tier2Inst, tier3Inst, tier4Inst].forEach(inst => {
       inst.count = placed;
       inst.instanceMatrix.needsUpdate = true;
       scene.add(inst);
     });
+
+    // 2. 70 Instanced Mossy Forest Rocks (1 draw call)
+    const rockInst = new THREE.InstancedMesh(treeCrownGeo, rockMat, 70);
+    let rPlaced = 0;
+    guard = 0;
+    while (rPlaced < 70 && guard < 600) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const radius = 16 + rand() * 52;
+      const x = Math.cos(angle) * radius - 5;
+      const z = Math.sin(angle) * radius;
+      if (isClearZone(x, z)) continue;
+      const s = 0.35 + rand() * 0.75;
+      dummy.position.set(x, -0.88 + 0.18 * s, z);
+      dummy.rotation.set(rand() * 2, rand() * 3, rand() * 2);
+      dummy.scale.set(s * 1.4, s * 0.65, s * 1.1);
+      dummy.updateMatrix();
+      rockInst.setMatrixAt(rPlaced, dummy.matrix);
+      rPlaced++;
+    }
+    rockInst.count = rPlaced;
+    rockInst.instanceMatrix.needsUpdate = true;
+    scene.add(rockInst);
 
     // 2. 110 Instanced Forest Shrubs + 220 Instanced Grass Tufts (2 draw calls total!)
     const shrubCount = 110;
@@ -1096,7 +1146,7 @@ window.RAI_SCENE = (() => {
   function setAgentAnimation(agent) {
     const o = agent3D[agent.id];
     if (!o || !o.mixer) return;
-    const wanted = agent.moving ? 'Walk' : agent.state === 'RUNNING' ? 'Interact' : agent.state === 'WAITING_APPROVAL' ? 'Idle_Neutral' : 'Idle';
+    const wanted = agent.state === 'RUNNING' ? 'Interact' : agent.state === 'WAITING_APPROVAL' ? 'Idle_Neutral' : 'Idle';
     const action = o.actions[wanted] || o.actions.Idle || Object.values(o.actions)[0];
     if (!action || o.currentAction === wanted) return;
     const old = o.actions[o.currentAction];
@@ -1114,11 +1164,11 @@ window.RAI_SCENE = (() => {
     const cx = [-8, 0, 8][d.col];
     const team = agents.filter(a => a.dept === agent.dept);
     const slot = team.indexOf(agent);
-    const slots = [[-2.25, -1.55], [2.25, -1.55], [-2.25, 2.3], [2.25, 2.3]];
-    const p = slots[slot] || [0, 0];
+    const slots = [[-2.25, -2.95], [2.25, -2.95], [-2.25, 1.1], [2.25, 1.1]];
+    const p = slots[slot % 4] || [0, 0];
 
     const group = new THREE.Group();
-    group.position.set(cx + p[0], 0, p[1]);
+    group.position.set(cx + p[0], -0.18, p[1]);
     group.userData.agentId = agent.id;
 
     const model = source ? THREE.SkeletonUtils.clone(source.scene) : fallbackAvatar(agent);
@@ -1155,21 +1205,8 @@ window.RAI_SCENE = (() => {
     const actions = {};
     if (source) source.animations.forEach(clip => { actions[clip.name] = mixer.clipAction(clip); });
 
-    const home = new THREE.Vector3(cx + p[0], 0, p[1]);
-    let curve = null;
-    if (agent.moving) {
-      const sgn = slot % 2 === 0 ? 1 : -1;
-      curve = new THREE.CatmullRomCurve3([
-        home.clone(),
-        new THREE.Vector3(cx + p[0] + sgn * 0.45, 0, p[1] + 1.4),
-        new THREE.Vector3(cx + sgn * 3.05, 0, 4.45),
-        new THREE.Vector3(cx - sgn * 2.8, 0, 4.55),
-        new THREE.Vector3(cx + p[0] - 0.35, 0, p[1] + 1.2),
-        home.clone()
-      ], true, 'centripetal', 0.35);
-    }
-
-    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve, home, phase: agent.index * 0.091, currentAction: '', walk: agent.moving, baseY: floor, floorGroup: floorGroups[d.floor] };
+    const home = new THREE.Vector3(cx + p[0], -0.18, p[1]);
+    agent3D[agent.id] = { group, model, mixer, actions, ring, selection, marker, label, curve: null, home, phase: agent.index * 0.091, currentAction: '', walk: false, baseY: floor, floorGroup: floorGroups[d.floor] };
     model.traverse(node => { if (node.isSkinnedMesh || node.isMesh) pickMeshes.push(node); });
     setAgentAnimation(agent);
   }
@@ -1232,42 +1269,16 @@ window.RAI_SCENE = (() => {
     );
     scene.add(skyDome);
 
-    hemiLight = new THREE.HemisphereLight('#dbe8f5', '#18202c', 1.05);
+    hemiLight = new THREE.HemisphereLight('#e4d8f8', '#1d142c', 1.35);
     scene.add(hemiLight);
-    sunLight = new THREE.DirectionalLight('#ffe8c6', 2.25);
+    sunLight = new THREE.DirectionalLight('#ffe8c6', 2.45);
     const sun = sunLight;
     sun.position.set(-22, 30, 24);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
-    sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
-    sun.shadow.camera.near = 1; sun.shadow.camera.far = 90;
-    sun.shadow.bias = -0.00025; sun.shadow.radius = 4;
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight('#9aaeff', 0.72);
+    const rim = new THREE.DirectionalLight('#AB75E5', 0.95);
     rim.position.set(24, 16, -22);
     scene.add(rim);
-
-    const warm = new THREE.PointLight('#e7bd83', 0.85, 42, 2);
-    warm.position.set(0, 12, 10);
-    scene.add(warm);
-
-    const purple = new THREE.PointLight('#8f7bd8', 0.55, 38, 2);
-    purple.position.set(-12, 8, -7);
-    scene.add(purple);
-
-    if (THREE.RoomEnvironment && renderer) {
-      try {
-        pmrem = new THREE.PMREMGenerator(renderer);
-        const env = new THREE.RoomEnvironment();
-        scene.environment = pmrem.fromScene(env, 0.04).texture;
-        env.traverse(o => {
-          o.geometry?.dispose?.();
-          if (o.material) [].concat(o.material).forEach(m => m.dispose?.());
-        });
-      } catch (e) { /* fallback */ }
-    }
 
     buildArchitecture();
 
@@ -1390,7 +1401,7 @@ window.RAI_SCENE = (() => {
           o.group.position.copy(_tmpVec);
           o.model.rotation.y = Math.atan2(_tmpTan.x, _tmpTan.z);
         } else {
-          o.group.position.y = Math.sin(t * 1.7 + o.phase) * 0.018;
+          o.group.position.y = -0.18 + Math.sin(t * 1.7 + o.phase) * 0.012;
         }
         o.ring.material.opacity = a.state === 'RUNNING' ? 0.6 + 0.28 * Math.abs(Math.sin(t * 3 + o.phase)) : 0.74;
       }
@@ -1472,13 +1483,13 @@ window.RAI_SCENE = (() => {
       if (!window.THREE || !THREE.OrbitControls) throw new Error('Three.js no disponible');
       const canvas = document.getElementById('raiScene');
       canvasEl = canvas;
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: window.innerWidth > 768, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
       renderer.setPixelRatio(1);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.14;
+      renderer.toneMappingExposure = 1.16;
       renderer.shadowMap.enabled = false;
-      renderer.physicallyCorrectLights = true;
+      renderer.physicallyCorrectLights = false;
 
       camera = new THREE.PerspectiveCamera(38, 1, 0.1, 180);
       camera.position.set(28, 24, 44);

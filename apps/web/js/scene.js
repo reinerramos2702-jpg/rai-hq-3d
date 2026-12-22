@@ -217,20 +217,72 @@ window.RAI_SCENE = (() => {
     return m;
   }
 
-  function addTree(parent, x, z, scale = 1) {
+  const treeTrunkGeo = new THREE.CylinderGeometry(0.11, 0.22, 1.85, 7);
+  const treeBranchGeo = new THREE.CylinderGeometry(0.05, 0.09, 1.0, 6);
+  const treeCrownGeo = new THREE.DodecahedronGeometry(0.85, 1);
+  const cypressGeo = new THREE.ConeGeometry(0.75, 2.8, 7);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c4332', roughness: 0.9, metalness: 0.02 });
+  const leafMats = [
+    new THREE.MeshStandardMaterial({ color: '#1f5e4a', roughness: 0.85, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: '#2b7a5e', roughness: 0.82, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: '#399370', roughness: 0.8, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ color: '#184a3c', roughness: 0.88, metalness: 0.02 })
+  ];
+
+  function addTree(parent, x, z, scale = 1, y = -0.88) {
     const g = new THREE.Group();
-    g.position.set(x, 0, z);
+    g.position.set(x, y, z);
     g.scale.setScalar(scale);
-    cyl(g, 0.15, 0.23, 1.55, 8, mat('#5b4738', 0.9), 0, 0.78, 0);
-    const greens = ['#244d43', '#315f50', '#1f4038'];
-    for (let i = 0; i < 3; i++) {
-      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 - i * 0.1, 1), mat(greens[i], 0.95, 0));
-      crown.position.set((i - 1) * 0.38, 1.75 + i * 0.36, 0);
-      crown.scale.set(1.05, 1.1, 0.9);
-      crown.castShadow = true;
+
+    const trunk = new THREE.Mesh(treeTrunkGeo, trunkMat);
+    trunk.position.y = 0.92;
+    g.add(trunk);
+
+    for (const [bx, bz, rz] of [[-0.22, 0.08, 0.52], [0.24, -0.1, -0.48]]) {
+      const br = new THREE.Mesh(treeBranchGeo, trunkMat);
+      br.position.set(bx, 1.55, bz);
+      br.rotation.z = rz;
+      g.add(br);
+    }
+
+    const clusters = [
+      [0, 2.45, 0, 1.15, 0.92, 1.15, 0],
+      [-0.68, 2.05, 0.25, 0.85, 0.78, 0.85, 1],
+      [0.68, 2.1, -0.2, 0.82, 0.76, 0.82, 2],
+      [0.12, 2.15, 0.62, 0.78, 0.72, 0.78, 1],
+      [-0.15, 2.85, -0.15, 0.75, 0.7, 0.75, 2]
+    ];
+    clusters.forEach(([cx, cy, cz, sx, sy, sz, mi]) => {
+      const crown = new THREE.Mesh(treeCrownGeo, leafMats[mi]);
+      crown.position.set(cx, cy, cz);
+      crown.scale.set(sx, sy, sz);
       g.add(crown);
+    });
+    parent.add(g);
+  }
+
+  function addCypress(parent, x, z, scale = 1, y = -0.88) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.scale.setScalar(scale);
+    const trunk = new THREE.Mesh(treeTrunkGeo, trunkMat);
+    trunk.scale.set(0.8, 0.5, 0.8);
+    trunk.position.y = 0.45;
+    g.add(trunk);
+    for (let i = 0; i < 3; i++) {
+      const tier = new THREE.Mesh(cypressGeo, leafMats[i % 2 === 0 ? 3 : 0]);
+      tier.position.y = 1.45 + i * 0.75;
+      tier.scale.setScalar(1 - i * 0.2);
+      g.add(tier);
     }
     parent.add(g);
+  }
+
+  function addHedge(parent, w, h, d, x, y, z) {
+    const m = new THREE.Mesh(unitBoxGeo, leafMats[0]);
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    parent.add(m);
   }
 
   function addPlant(parent, x, y, z, scale = 1) {
@@ -597,9 +649,33 @@ window.RAI_SCENE = (() => {
     liftTargetY = floorBase[selectedFloor] + 1.2;
     scene.add(liftCar);
 
-    for (const [x, z, s] of [[-17, -8, 1.2], [-17, 7, 0.9], [17, -9, 1.1], [18, 7, 0.85], [-12, 13, 0.72], [12, 13, 0.72]]) {
-      addTree(scene, x, z, s);
+    // Lush campus trees, architectural cypresses, hedges & rooftop garden
+    const canopyTrees = [
+      [-15.5, 11.5, 1.15], [16.5, 10.5, 1.2], [18.5, -8.5, 1.25],
+      [16.5, -13.5, 1.0], [-14.5, -13.5, 1.05], [-34.5, -9.5, 1.2],
+      [-34.5, 7.5, 1.15], [-24.5, 12.5, 1.0], [-16.0, 17.5, 0.95],
+      [15.0, 17.5, 0.95], [22.0, 2.0, 1.1], [-36.0, -1.0, 1.05]
+    ];
+    canopyTrees.forEach(([tx, tz, ts]) => addTree(scene, tx, tz, ts, -0.88));
+
+    const cypresses = [
+      [-11.8, 15.2, 0.95], [11.8, 15.2, 0.95],
+      [-19.5, 10.2, 0.9], [-29.5, 10.2, 0.9],
+      [16.2, 5.2, 0.85], [-15.8, -5.8, 0.85]
+    ];
+    cypresses.forEach(([cx, cz, cs]) => addCypress(scene, cx, cz, cs, -0.88));
+
+    // Manicured hedges flanking entrance walkway and Data Center plaza
+    addHedge(scene, 0.75, 0.55, 6.4, -4.1, -0.02, 11.4);
+    addHedge(scene, 0.75, 0.55, 6.4, 4.1, -0.02, 11.4);
+    addHedge(scene, 9.6, 0.5, 0.8, -24.5, -0.58, 8.2);
+
+    // Rooftop Sky Garden planters (above Floor 5)
+    for (const [rx, rz] of [[-9.5, 4.8], [9.5, 4.8], [-9.5, -4.8], [9.5, -4.8]]) {
+      box(scene, 2.2, 0.48, 2.2, materials.dark, rx, 21.74, rz, false);
+      addTree(scene, rx, rz, 0.58, 21.95);
     }
+
     for (const x of [-10, -6, 6, 10]) {
       box(scene, 1.7, 0.45, 1.2, mat('#253b37', 0.95), x, -0.05, 9.1);
       addPlant(scene, x, -0.05, 9.1, 0.9);

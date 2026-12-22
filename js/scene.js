@@ -764,24 +764,69 @@ window.RAI_SCENE = (() => {
     scene.add(gyroRing2);
 
     const logoTex = canvasTexture((g, w, h) => {
-      g.fillStyle = 'rgba(16, 9, 27, 0.98)';
+      const grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#1a0f2e');
+      grad.addColorStop(0.55, '#110a1f');
+      grad.addColorStop(1, '#090612');
+      g.fillStyle = grad;
       g.fillRect(0, 0, w, h);
+
+      // Subtle gold radial glow behind emblem
+      const glow = g.createRadialGradient(68, h / 2, 8, 68, h / 2, 130);
+      glow.addColorStop(0, 'rgba(221, 170, 83, 0.28)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = glow;
+      g.fillRect(0, 0, 210, h);
+
+      // Outer gold hairline frame & left accent bar
+      g.fillStyle = '#DDAA53';
+      g.fillRect(0, 0, 8, h);
+      g.strokeStyle = 'rgba(221, 170, 83, 0.45)';
+      g.lineWidth = 3;
+      g.strokeRect(1.5, 1.5, w - 3, h - 3);
+
+      // Geometric RAI diamond emblem (double stroke)
       g.strokeStyle = '#DDAA53';
       g.lineWidth = 4;
-      g.beginPath(); g.moveTo(30, 34); g.lineTo(48, 12); g.lineTo(66, 34); g.lineTo(48, 57); g.closePath(); g.stroke();
+      g.beginPath();
+      g.moveTo(40, h / 2); g.lineTo(68, h / 2 - 30); g.lineTo(96, h / 2); g.lineTo(68, h / 2 + 30);
+      g.closePath();
+      g.stroke();
+      g.fillStyle = 'rgba(221, 170, 83, 0.22)';
+      g.fill();
+
+      // Main brand title & subtitle
       g.fillStyle = '#FFFDF8';
-      g.font = '700 24px Manrope, sans-serif';
-      g.fillText('RAI AGENCY', 86, 35);
+      g.font = '800 44px Manrope, sans-serif';
+      g.fillText('RAI AGENCY', 122, 66);
       g.fillStyle = '#DDAA53';
-      g.font = '700 12px monospace';
-      g.fillText('EDIFICIO EMPRESARIAL DE AGENTES', 88, 58);
-    }, 512, 90);
+      g.font = '700 15px monospace';
+      g.fillText('EDIFICIO EMPRESARIAL DE AGENTES', 124, 100);
+
+      // Vertical divider
+      g.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      g.fillRect(488, 24, 2, h - 48);
+
+      // Right-hand architectural spec badge
+      g.fillStyle = '#e4dcf2';
+      g.font = '700 17px monospace';
+      g.fillText('TORRE 5 PISOS · 44 AG.', 512, 62);
+      g.fillStyle = '#AB75E5';
+      g.font = '700 14px monospace';
+      g.fillText('WEB & MEDIA FACTORIES', 512, 96);
+    }, 768, 144);
+
+    const brandGroup = new THREE.Group();
+    brandGroup.position.set(0, 2.38, 7.46);
+    box(brandGroup, 6.86, 1.32, 0.12, materials.dark, 0, 0, -0.065, false);
+    box(brandGroup, 6.92, 0.045, 0.16, materials.accent, 0, 0.67, -0.05, false, false);
+    box(brandGroup, 6.92, 0.045, 0.16, materials.accent, 0, -0.67, -0.05, false, false);
     const brandPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.6, 1.12),
-      new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, side: THREE.DoubleSide })
+      new THREE.PlaneGeometry(6.72, 1.26),
+      new THREE.MeshBasicMaterial({ map: logoTex })
     );
-    brandPlane.position.set(0, 2.15, 7.49);
-    scene.add(brandPlane);
+    brandGroup.add(brandPlane);
+    scene.add(brandGroup);
 
     const liftX = 13.45;
     for (const x of [12.65, 14.25]) box(scene, 0.14, 21.6, 0.14, materials.metal, x, 10.6, 0.1);
@@ -1174,16 +1219,30 @@ window.RAI_SCENE = (() => {
       box(dc, 2.55, 0.08, 6.55, cobaltLed, -7.1, cy, 0, false, false);
     }
 
+    // Rooftop Upper Link Hub on East flank of Data Center (docks Piso 04 Skybridge cleanly!)
+    box(dc, 3.8, 4.35, 4.6, chassisMat, 3.9, 14.35, 0, false);
+    box(dc, 4.0, 0.16, 4.8, ribMat, 3.9, 16.58, 0, false);
+    box(dc, 4.06, 0.06, 4.86, goldLed, 3.9, 16.68, 0, false, false);
+    box(dc, 4.02, 0.06, 4.82, violetLed, 3.9, 12.26, 0, false, false);
+    for (const pz of [-2.15, 2.15]) {
+      box(dc, 0.24, 4.4, 0.24, ribMat, 5.65, 14.35, pz, false);
+    }
+
     // Elevated Glass & Steel Skybridges connecting HQ Piso 03 & Piso 04 to Data Center
     [9.05, 13.35].forEach((bridgeY, bIdx) => {
       const bridgeX = -15.6;
-      box(scene, 7.0, 0.24, 2.8, chassisMat, bridgeX, bridgeY, -0.5, false);
-      box(scene, 7.0, 0.16, 2.8, chassisMat, bridgeX, bridgeY + 2.75, -0.5, false);
-      box(scene, 7.0, 0.05, 0.08, bIdx === 0 ? violetLed : goldLed, bridgeX, bridgeY - 0.1, 0.92, false, false);
-      box(scene, 7.0, 0.05, 0.08, cobaltLed, bridgeX, bridgeY - 0.1, -1.92, false, false);
+      box(scene, 7.2, 0.26, 2.84, chassisMat, bridgeX, bridgeY, -0.5, false);
+      box(scene, 7.2, 0.18, 2.84, chassisMat, bridgeX, bridgeY + 2.75, -0.5, false);
+      box(scene, 7.2, 0.05, 0.08, bIdx === 0 ? violetLed : goldLed, bridgeX, bridgeY - 0.1, 0.94, false, false);
+      box(scene, 7.2, 0.05, 0.08, cobaltLed, bridgeX, bridgeY - 0.1, -1.94, false, false);
+      for (const fx of [-18.5, -15.6, -12.7]) {
+        for (const fz of [-1.85, 0.85]) {
+          box(scene, 0.12, 2.75, 0.12, ribMat, fx, bridgeY + 1.38, fz, false);
+        }
+      }
       for (const bz of [-1.85, 0.85]) {
         const bGlass = new THREE.Mesh(unitBoxGeo, materials.glass);
-        bGlass.scale.set(6.8, 2.55, 0.05);
+        bGlass.scale.set(7.0, 2.55, 0.05);
         bGlass.position.set(bridgeX, bridgeY + 1.38, bz);
         scene.add(bGlass);
       }

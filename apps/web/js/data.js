@@ -12,8 +12,8 @@ window.RAI_DATA = (() => {
     DIR:   { name: 'Dirección', color: '#e0bb69', floor: 3, col: 0, zone: 'Gobierno y coordinación' },
     CORE:  { name: 'Núcleo IA', color: '#a28be5', floor: 3, col: 1, zone: 'Orquestación y memoria' },
     DEV:   { name: 'Desarrollo', color: '#67aef2', floor: 3, col: 2, zone: 'Ingeniería de software' },
-    AUD:   { name: 'Auditoría', color: '#61c99c', floor: 3, col: 1, zone: 'Calidad y riesgos' },
-    ANA:   { name: 'Analítica', color: '#64cfca', floor: 3, col: 2, zone: 'Datos y rentabilidad' },
+    AUD:   { name: 'Auditoría', color: '#61c99c', floor: 4, col: 2, zone: 'Calidad y riesgos' },
+    ANA:   { name: 'Analítica', color: '#64cfca', floor: 4, col: 0, zone: 'Datos y rentabilidad' },
     SUP:   { name: 'Soporte', color: '#efa36b', floor: 1, col: 2, zone: 'Atención y servicio' },
     REC:   { name: 'Recepción', color: '#b6a9d5', floor: 1, col: 0, zone: 'Entrada y clasificación' },
     WEB:   { name: 'RAI Web Factory', color: '#335AD4', floor: 4, col: 1, zone: 'Fábrica de sitios y apps web' },
@@ -22,8 +22,8 @@ window.RAI_DATA = (() => {
 
   const FLOOR_META = {
     5: { name: 'RAI Media Factory', sub: 'Guión · Producción Audiovisual · Publicación', count: 4, rooms: ['MEDIA_LAB', 'MEDIA', 'MEDIA_PUB'], caption: 'PISO 05 · RAI MEDIA FACTORY', color: '#AB75E5', factoryId: 'rai-media-factory' },
-    4: { name: 'RAI Web Factory', sub: 'Arquitectura Web · UI/UX · QA Visual', count: 4, rooms: ['WEB_LAB', 'WEB', 'WEB_QA'], caption: 'PISO 04 · FÁBRICA WEB', color: '#335AD4', factoryId: 'rai-web-factory' },
-    3: { name: 'Dirección & Ingeniería', sub: 'Gobierno · Núcleo IA · Desarrollo', count: 20, rooms: ['DIR', 'CORE', 'DEV'], caption: 'DIRECCIÓN · NÚCLEO IA · DESARROLLO', color: '#DDAA53', factoryId: 'corp-core' },
+    4: { name: 'RAI Web Factory', sub: 'Analítica · Web Factory · Auditoría', count: 12, rooms: ['ANA', 'WEB', 'AUD'], caption: 'PISO 04 · WEB FACTORY · ANA · AUD', color: '#335AD4', factoryId: 'rai-web-factory' },
+    3: { name: 'Dirección & Ingeniería', sub: 'Gobierno · Núcleo IA · Desarrollo', count: 12, rooms: ['DIR', 'CORE', 'DEV'], caption: 'DIRECCIÓN · NÚCLEO IA · DESARROLLO', color: '#DDAA53', factoryId: 'corp-core' },
     2: { name: 'Marketing & Comercial', sub: 'Adquisición · Estudio · Ventas', count: 8, rooms: ['MKT', 'STUDIO', 'VEN'], caption: 'MARKETING · ESTUDIO · VENTAS', color: '#d65bf0', factoryId: 'corp-core' },
     1: { name: 'Atención & Servicio', sub: 'Recepción · Lounge · Soporte', count: 8, rooms: ['REC', 'LOUNGE', 'SUP'], caption: 'RECEPCIÓN · LOUNGE · SOPORTE', color: '#5CE0A8', factoryId: 'corp-core' }
   };

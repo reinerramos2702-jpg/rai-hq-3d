@@ -1128,7 +1128,7 @@ window.RAI_SCENE = (() => {
 
   function poseClip(root, name, typing = false) {
     const SEAT_TOP = 0.48, FLOOR = 0.02, BACK = 0.02, THIGH = 6;
-    const g = (root.parent && root.parent.parent) || root;
+    const g = root.parent || root;
     g.updateWorldMatrix(true, true);
     const rq = new THREE.Quaternion();
     root.getWorldQuaternion(rq);
@@ -1297,6 +1297,7 @@ window.RAI_SCENE = (() => {
 
     const group = new THREE.Group();
     group.position.set(cx + p[0], 0.05, p[1]);
+    group.rotation.y = Math.PI;
     group.userData.agentId = agent.id;
 
     const model = source ? THREE.SkeletonUtils.clone(source.scene) : fallbackAvatar(agent);
@@ -1306,7 +1307,7 @@ window.RAI_SCENE = (() => {
       const h = b.max.y - b.min.y || 2;
       model.scale.setScalar(1.82 / h);
       model.position.y = -b.min.y * model.scale.y;
-      model.rotation.y = Math.PI;
+      model.rotation.y = 0;
     }
     group.add(model);
 

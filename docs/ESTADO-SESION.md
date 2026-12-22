@@ -70,3 +70,46 @@ Ver `decisiones/ADR-001-decisiones-base.md`: piloto Instagram · low-poly · ava
 
 ## Siguiente
 Reiner prueba `iniciar-hq.bat` (fuente editable `hq-dev/`) y manda capturas; v17 es el HTML autocontenido para compartir. Corregir lo observado y decidir optimización vs. It.2 tras esa revisión.
+
+---
+
+## Actualización 2026-11-09 — Auditoría maestra y propuesta multiagente (solo hechos verificados)
+
+- Herramienta: Claude Cowork (nube + puente). Rama `main` @ `1740bd1`; sin commits en esta sesión. `.hq-editor.lock` creado y liberado al cerrar.
+- [V] `docs/ROADMAP-MAESTRO.html` **no existe** en el repo; la única copia es `ROADMAP-MAESTRO.html` en el vault de Obsidian (16.356 B, 2026-10-30).
+- [V] 0 agentes ejecutables; no existen `registry/`, `runtime/`, `schemas/`, `package.json` ni pruebas automatizadas. Gemini, Apify, Playwright y Node runtime no están integrados en HQ (sin código, dependencia ni `.env`).
+- [V] `main` y `rai-hq-chore-gobernanza` están en `1740bd1`; `baseline-v17` apunta a `a905c85`.
+- Documentos nuevos (propuestas, sin aprobar): `docs/auditorias/AUDITORIA-DOCUMENTAL-RAI-HQ.md`, `docs/sdd/PROPUESTA-ARQUITECTURA-AGENTES-RUNTIME.md`, `docs/agentes/PLANTILLA-PERSONALITY.md`, `docs/agentes/PLANTILLA-OPERATING-SYSTEM.md`, `docs/agentes/REGISTRO-MAESTRO.md`.
+- Pendiente de decisión de Reiner/ChatGPT: D-A1…D-A10 (ver propuesta §12). Próximo paso: revisión estratégica; no construir agentes antes.
+
+---
+
+## Actualización 2026-11-13 — Superdirectiva V20.2 (solo hechos verificados)
+
+- Herramienta: Claude Cowork. `main` @ `1740bd1`; sin commits.
+- [V] SHA-256 de `RAI-HQ-Module-v19.html` (5.908.017 B) = `6ce935bab31297e6c3d268d5b924e0d08eb9c7ccf247adac4e31e38bc8c934e8` (coincide con la directiva). v19 **no está** en el repositorio.
+- [V] v19: Three.js r128 (CDN), 4 pisos, 36 agentes con los mismos IDs que v17, 4 GLB idénticos a `hq-dev/models`, datos 100 % simulados; 30 declaraciones de tipografía entre 7 y 10 px.
+- [V] F1: 17 bundles recalculados contra la Tabla B del manifiesto → 0 discrepancias; `hq-dev` sin cambios respecto de `baseline-v17`.
+- [V] `docs/sdd/PLAN-MAESTRO-SDD.md` es idéntico (SHA-256 `e6d0ea74…`) a la copia v1.1.1 de Obsidian; v16 y v17 difieren (no son duplicados).
+- [V] Roadmap: solo existe en Obsidian (`c67cc256…`); sin cambios desde el 2026-10-30.
+- Documentos nuevos (propuestas, sin aprobar): `docs/auditorias/AUDITORIA-V19-Y-COMPARACION-V17.md`, `docs/sdd/SPEC-UI-V20-PROPUESTA.md`, `docs/sdd/RECONCILIACION-DECISIONES-Y-ROADMAP-V20.md`, `docs/sdd/HANDOFF-Y-PROMPT-CLAUDE-CODE-G1.md`.
+- Pendiente: no se recibió `RAI-HQ-DIRECTIVA-MAESTRA-V20.md`; rotación de claves Gemini sin confirmar; decisiones D-A1…D-A10 sin respuesta.
+
+## 2026-11-13 (tarde) — Orden de diseño UI PRO V20.1 (Cowork) — solo hechos
+- Recibido `RAI-HQ-SPEC-UI-PRO-V20-ALTA-GAMA.md`; copiado literal a `docs/sdd/SPEC-UI-PRO-V20-ALTA-GAMA-ChatGPT.md` (SHA-256 `e9e52f07ce233ef2ff01ac49686605da27be3d13750d9903ff2dfd04b424b63b`).
+- Creados (propuestos, sin commit): `docs/sdd/SPEC-UI-V20.1-BORRADOR.md` (fusión, matriz M-01…M-26, arquitectura, criterios) y `docs/sdd/ENCARGO-CLAUDE-CODE-G2-UI.md` (bloqueos, autorizaciones, fases, prompt, comando PowerShell, URL `http://localhost:5180/`).
+- Logo candidato localizado: `docs/03-wireframes/hq-dev/img/logo-rai-{1024,256,64}.png` (pendiente confirmación de Reiner).
+- No se modificó código, v17, v19, CRM ni `main`. Sin commits. Sin red externa.
+- Estado: ESPERA aprobación de Reiner (B1–B6).
+
+---
+
+## Actualización 2026-12-22 — Edificio Empresarial RAI AGENCY (Rama `feat-ui-v20-studio`)
+
+- **Herramienta:** Antigravity. Rama `feat-ui-v20-studio` (`main` intacta); repo remoto creado en `https://github.com/reinerramos2702-jpg/rai-hq-3d` con publicación en `gh-pages` (`https://reinerramos2702-jpg.github.io/rai-hq-3d/`).
+- **Construido y verificado:**
+  - `apps/web/` (V20 Studio con paleta oficial **RAI ORBIT 2.0**, torre 3D de 5 pisos + ascensor conectado + **RAI Data Center** anexo, Directorio de 44 unidades, Fábricas & Centro de Mando, Gobernanza `L0–L4` y Módulo de Configuraciones con registro de fábricas Piso 6+).
+  - `packages/contracts/factory-contract.json` y `packages/registry/factories.json` creados para escalar sin acoplamiento.
+  - Optimización 360° (cierre de `isOrbiting` en arrastre, `shadowMap` desactivado, geometrías/texturas cacheadas, `z-fighting` resuelto, Inspector sin recorte).
+- **Documentación registrada:** `docs/sdd/ROADMAP-ESCALABILIDAD-AGENCIA-AI.md` con arquitectura de escala, horizontes A/B/C y las 80 propuestas priorizadas.
+- **Pendiente para Reiner:** renombrar la carpeta física en Windows cuando cierre el IDE (`Rename-Item "...\Headquarters 3D" "Edificio Empresarial RAI AGENCY"`) y entregar rutas locales reales de `RAI Web Factory` (Piso 4) y `RAI Media Factory` (Piso 5) para iniciar Horizonte A.

@@ -85,7 +85,7 @@ window.RAI_SCENE = (() => {
   }
 
   function mat(color, roughness = 0.7, metalness = 0.05, extra = {}) {
-    return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    return new THREE.MeshLambertMaterial({ color, ...extra });
   }
 
   function box(parent, w, h, d, material, x, y, z, cast = false, receive = true) {
@@ -302,29 +302,20 @@ window.RAI_SCENE = (() => {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.scale.setScalar(scale);
-    cyl(g, 0.28, 0.22, 0.4, 9, mat('#3c4653', 0.65, 0.25), 0, 0.2, 0);
-    for (let i = 0; i < 6; i++) {
-      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.72, 5), mat(i % 2 ? '#3c8265' : '#2c6a55', 0.92));
-      leaf.position.set(Math.sin(i * 1.04) * 0.23, 0.68 + Math.random() * 0.15, Math.cos(i * 1.04) * 0.23);
-      leaf.rotation.z = Math.sin(i * 1.04) * 0.55;
-      leaf.rotation.x = Math.cos(i * 1.04) * 0.28;
-      leaf.castShadow = true;
-      g.add(leaf);
-    }
+    cyl(g, 0.26, 0.2, 0.38, 8, mat('#3c4653'), 0, 0.19, 0, false);
+    const bush = new THREE.Mesh(treeCrownGeo, leafMats[1]);
+    bush.position.y = 0.62;
+    bush.scale.set(0.42, 0.55, 0.42);
+    g.add(bush);
     parent.add(g);
   }
 
   function addChair(parent, x, y, z, material) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
-    cyl(g, 0.035, 0.045, 0.45, 8, material, 0, 0.24, 0);
-    cyl(g, 0.25, 0.25, 0.12, 12, material, 0, 0.48, 0);
-    box(g, 0.48, 0.58, 0.1, material, 0, 0.83, -0.19);
-    for (const a of [-1, 1]) box(g, 0.055, 0.34, 0.055, material, a * 0.28, 0.66, -0.02);
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2;
-      box(g, 0.38, 0.035, 0.045, material, Math.cos(a) * 0.15, 0.06, Math.sin(a) * 0.15);
-    }
+    cyl(g, 0.04, 0.22, 0.44, 6, material, 0, 0.22, 0, false);
+    box(g, 0.48, 0.1, 0.46, material, 0, 0.48, 0, false);
+    box(g, 0.46, 0.56, 0.09, material, 0, 0.81, -0.19, false);
     parent.add(g);
     return g;
   }
@@ -476,21 +467,17 @@ window.RAI_SCENE = (() => {
       }
     }
 
-    // East/West architectural brise-soleil louvers
+    // East/West architectural brise-soleil louvers (2 bold fins per side)
     for (const sx of [-12.22, 12.22]) {
-      for (let ly = 0.75; ly <= 3.15; ly += 0.6) {
-        box(g, 0.18, 0.045, 13.4, dark, sx, ly, 0, false);
+      for (const ly of [1.2, 2.55]) {
+        box(g, 0.18, 0.055, 13.4, dark, sx, ly, 0, false);
       }
     }
 
-    for (let i = 0; i < 3; i++) {
-      const x = -8 + i * 8;
-      const pane = new THREE.Mesh(new THREE.BoxGeometry(7.8, 3.35, 0.045), glass);
-      pane.position.set(x, 1.88, 6.98);
-      g.add(pane);
-      box(g, 7.8, 0.055, 0.08, metal, x, 0.2, 6.98, false);
-      box(g, 7.8, 0.055, 0.08, metal, x, 3.55, 6.98, false);
-    }
+    const frontPane = new THREE.Mesh(unitBoxGeo, glass);
+    frontPane.scale.set(23.8, 3.35, 0.045);
+    frontPane.position.set(0, 1.88, 6.98);
+    g.add(frontPane);
 
     for (const x of [-12.05, 12.05]) {
       const side = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.45, 13.7), glass);
@@ -1116,9 +1103,7 @@ window.RAI_SCENE = (() => {
     model.traverse(o => {
       if (!o.isSkinnedMesh) return;
       o.geometry = o.geometry.clone();
-      o.material = o.material.clone();
-      o.castShadow = true;
-      o.receiveShadow = false;
+      o.material = new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true });
       const uv = o.geometry.getAttribute('uv');
       const col = o.geometry.getAttribute('color');
       if (uv && col) {
@@ -1134,12 +1119,8 @@ window.RAI_SCENE = (() => {
             col.setXYZ(i, c.r * shade, c.g * shade, c.b * shade);
           }
         }
-        col.needsUpdate = true;
+      col.needsUpdate = true;
       }
-      o.material.vertexColors = true;
-      o.material.roughness = 0.72;
-      o.material.metalness = 0.02;
-      o.material.needsUpdate = true;
     });
   }
 

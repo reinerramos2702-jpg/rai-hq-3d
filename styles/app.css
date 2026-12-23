@@ -2091,19 +2091,20 @@ button:focus-visible, input:focus-visible {
     background: var(--surface-glass-heavy);
   }
   .brand-mark, .rail-spacer, .rail-bottom { display: none; }
-  .rail-nav { flex-direction: row; justify-content: space-around; gap: 4px; }
+  .rail-nav { width: 100%; flex-direction: row; justify-content: space-between; gap: 2px; }
   .rail-btn {
+    flex: 1 1 0;
     width: auto;
-    min-width: 64px;
+    min-width: 0;
     height: 50px;
-    padding: 4px 10px;
+    padding: 4px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
   }
-  .rail-label { display: block; }
+  .rail-label { display: block; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .rail-btn.active::before {
     left: 50%;
     top: -6px;
@@ -2111,8 +2112,14 @@ button:focus-visible, input:focus-visible {
     width: 26px;
     height: 3px;
   }
-  .topbar { padding: 0 14px; }
-  .cmd-trigger kbd, .crumbs span:first-child, .crumb-sep { display: none; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .top-actions { gap: 6px; min-width: 0; }
+  .cmd-trigger kbd, .crumbs span:first-child, .crumb-sep, .env-pill { display: none; }
+  .cmd-trigger { padding: 0 10px; height: 36px; }
+  .operator-select { max-width: 124px; height: 36px; line-height: 34px; font-size: 12px; }
+  .icon-btn { width: 36px; height: 36px; flex: 0 0 auto; }
+  #raiScene { touch-action: none; }
+  input, select, textarea { font-size: 16px; }
   .page { padding: 12px 14px 20px; }
   .hero-bar { margin-bottom: 12px; }
   .hero-sub { font-size: var(--text-sm); }
@@ -2166,13 +2173,14 @@ button:focus-visible, input:focus-visible {
     padding: 10px 12px;
   }
   .stage-tools {
+    gap: 5px;
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 2px;
   }
   .stage-tools::-webkit-scrollbar { display: none; }
-  .stage-panel { height: clamp(380px, 54dvh, 470px); }
-  .tool-btn { min-width: 44px; min-height: 44px; flex: 0 0 auto; }
+  .stage-panel { height: clamp(360px, 50dvh, 450px); }
+  .tool-btn { min-width: 38px; min-height: 38px; flex: 0 0 auto; }
   .hud-tag, .floor-focus-chip, .scene-hint {
     backdrop-filter: none;
     background: rgba(16, 9, 27, 0.9);
@@ -2184,6 +2192,33 @@ button:focus-visible, input:focus-visible {
   .bottom-grid { grid-template-columns: 1fr; }
   .collab-flow { flex-wrap: wrap; justify-content: center; }
   .flow-arrow { display: none; }
+  .settings-grid,
+  .form-row,
+  .directory-grid,
+  .dag-grid,
+  .gov-grid {
+    grid-template-columns: 1fr;
+  }
+  .meeting-main,
+  .meeting-side { padding: 12px; }
+  .meeting-thread { min-height: 220px; max-height: 46dvh; }
+  .gate-actions { flex-wrap: wrap; }
+  .gate-actions .action-btn { flex: 1 1 110px; }
+  .hud-top-left h2 { font-size: 16px; }
+  .hud-top-left p { display: none; }
+  .hud-tag { padding: 4px 8px; font-size: 10px; }
+  .floor-focus-chip { padding: 6px 10px; gap: 6px; }
+  .stage-foot { flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+}
+
+@media (max-width: 520px) {
+  .crumbs { display: none; }
+  .topbar { justify-content: flex-end; }
+  .hero-bar h1 { font-size: 24px; }
+  .hud-top-left { max-width: 52%; }
+  .hud-top-left .hud-eyebrow,
+  .hud-top-left .eyebrow { display: none; }
+  .hud-top-right { max-width: 46%; align-items: flex-end; }
 }
 
 @media (prefers-reduced-motion: reduce) {

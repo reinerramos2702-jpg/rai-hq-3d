@@ -1978,6 +1978,52 @@ button:focus-visible, input:focus-visible {
   margin-top: 10px;
 }
 
+.agent-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font: 500 11px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.meeting-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.meeting-tools-bar input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-default);
+  background: rgba(16, 9, 27, 0.9);
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+}
+
+.meeting-tools-bar .action-btn {
+  flex: 0 0 auto;
+  padding: 0 12px;
+}
+
+.artifact-doc-edit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: rgba(10, 6, 18, 0.78);
+  border: 1px solid var(--border-default);
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--ink-primary);
+  min-height: 140px;
+  resize: vertical;
+}
+
 #fallback {
   display: none;
   position: absolute;

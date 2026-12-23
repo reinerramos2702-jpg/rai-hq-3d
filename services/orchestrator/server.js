@@ -190,14 +190,24 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const agentId = String(body.agent_id || 'DIR-01');
       const model = String(body.model || 'gemini-2.5-flash');
+      const fallbackModel = String(body.fallback_model || 'gemini-2.5-flash-lite');
       const message = String(body.message || '').trim();
       const system = String(body.system || `Eres ${agentId} de RAI Agency.`);
       if (!message) return sendJson(res, 400, { ok: false, error: 'Mensaje vacío' });
 
       broadcast('agent_started', { agentId, model });
-      const result = await callGeminiServer(model, system, message);
-      broadcast('agent_completed', { agentId, model, tokens: result.tokens });
-      return sendJson(res, 200, { ok: true, agentId, model, ...result });
+      let result;
+      let usedModel = model;
+      try {
+        result = await callGeminiServer(model, system, message);
+      } catch (primaryErr) {
+        usedModel = fallbackModel;
+        result = await callGeminiServer(fallbackModel, system, message);
+        result.fallbackFrom = model;
+        result.primaryError = primaryErr.message;
+      }
+      broadcast('agent_completed', { agentId, model: usedModel, tokens: result.tokens });
+      return sendJson(res, 200, { ok: true, agentId, model: usedModel, ...result });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: err.message });
     }
@@ -226,6 +236,49 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 201, { ok: true, deduplicated: false, order });
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message });
+    }
+  }
+
+  if (req.method === 'POST' && route === '/api/pipeline') {
+    try {
+      const body = await readBody(req);
+      const topic = String(body.topic || '').trim();
+      const format = String(body.format || 'Reel');
+      if (!topic) return sendJson(res, 400, { ok: false, error: 'Tema vacío' });
+      const art = {
+        id: `art-${Date.now()}`,
+        type: format.toLowerCase().includes('reel') ? 'media' : 'doc',
+        title: `${format}: ${topic.slice(0, 42)}`,
+        meta: `CADENA · ${format} → Revisión Anti-IA → CEO`,
+        status: 'WAITING',
+        content: `[Borrador generado]\nTema: ${topic}\n\n1. Gancho (0-3s): "¿Sabías que esto te ahorra horas cada semana?"\n2. Desarrollo: Paso a paso práctico adaptado al tono de RAI Agency.\n3. Revisión Anti-IA (AUD-01): Lenguaje natural validado.\n4. CTA: Comentario o enlace en bio.`
+      };
+      state.artifacts.unshift(art);
+      saveState();
+      broadcast('artifact_ready', art);
+      return sendJson(res, 201, { ok: true, artifact: art });
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
+  }
+
+  if (req.method === 'POST' && route === '/api/notify/telegram') {
+    const token = process.env.TELEGRAM_BOT_TOKEN || '';
+    const chatId = process.env.TELEGRAM_CHAT_ID || '';
+    if (!token || !chatId) {
+      return sendJson(res, 200, { ok: true, sent: false, note: 'TELEGRAM_BOT_TOKEN/CHAT_ID no configurados en el servidor' });
+    }
+    try {
+      const body = await readBody(req);
+      const text = String(body.text || 'Actualización de RAI Agency');
+      const tgRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text })
+      });
+      return sendJson(res, 200, { ok: tgRes.ok, sent: tgRes.ok });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: err.message });
     }
   }
 

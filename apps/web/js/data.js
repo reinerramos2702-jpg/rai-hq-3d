@@ -123,6 +123,8 @@ window.RAI_DATA = (() => {
       : (r[0].startsWith('REC') || r[0].startsWith('SUP') || r[0].includes('QA'))
         ? 'gemini-2.5-flash-lite'
         : 'gemini-2.5-flash',
+    fallbackModel: 'gemini-2.5-flash-lite',
+    enabled: true,
     skin: SKINS[i % SKINS.length],
     hair: HAIRS[i % HAIRS.length]
   }));

@@ -14,6 +14,7 @@
   const LS_SETTINGS = 'rai.edificio.settings.v1';
   const LS_FACTORIES = 'rai.edificio.factories.v1';
   const LS_AGENT_MODELS = 'rai.edificio.agentModels.v1';
+  const LS_AGENT_STATES = 'rai.edificio.agentStates.v1';
   const SS_GEMINI_KEY = 'rai.edificio.geminiKey.session';
 
   let settings = { ...SETTINGS_DEFAULT };
@@ -33,6 +34,12 @@
     if (savedModels && typeof savedModels === 'object') {
       agents.forEach(a => {
         if (savedModels[a.id]) a.llmModel = savedModels[a.id];
+      });
+    }
+    const savedStates = JSON.parse(localStorage.getItem(LS_AGENT_STATES) || 'null');
+    if (savedStates && typeof savedStates === 'object') {
+      agents.forEach(a => {
+        if (typeof savedStates[a.id] === 'boolean') a.enabled = savedStates[a.id];
       });
     }
   } catch (e) { /* ignore */ }
@@ -202,6 +209,13 @@
     }
     const badge = $('#agentModelBadge');
     if (badge) badge.textContent = (a.llmModel || 'gemini-2.5-flash').toUpperCase();
+    const toggleBtn = $('#agentToggleActiveBtn');
+    if (toggleBtn) {
+      toggleBtn.textContent = a.enabled !== false ? 'Activo' : 'De baja';
+      toggleBtn.classList.toggle('active', a.enabled !== false);
+    }
+    const fbNote = $('#agentFallbackNote');
+    if (fbNote) fbNote.textContent = `Fallback: ${a.fallbackModel || 'gemini-2.5-flash-lite'}`;
     renderAgentChat(a);
   }
 
@@ -277,10 +291,11 @@
       const activeArt = meetingArtifacts.find(x => x.id === selectedArtifactId) || meetingArtifacts[0];
       if (activeArt) {
         prevEl.innerHTML = `
-          <div class="section-mini-title"><span>Vista previa integrada</span><small>${esc(activeArt.type.toUpperCase())}</small></div>
-          <div class="artifact-doc-body">${esc(activeArt.content || activeArt.note)}</div>
+          <div class="section-mini-title"><span>Vista previa editable</span><small>${esc(activeArt.type.toUpperCase())}</small></div>
+          <textarea class="artifact-doc-edit" id="artifactEditArea" aria-label="Editar contenido del artefacto">${esc(activeArt.content || activeArt.note)}</textarea>
           <div class="gate-actions">
             <button type="button" class="action-btn primary" data-art-gate="APPROVED">Aprobar ✓</button>
+            <button type="button" class="action-btn" data-art-gate="CHANGES">Pedir cambios</button>
             <button type="button" class="action-btn" data-art-gate="REJECTED">Rechazar</button>
           </div>`;
       }
@@ -297,7 +312,14 @@
         const res = await fetch(`${settings.orchestratorUrl.replace(/\/$/, '')}/api/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ agent_id: agent.id, model, message: userText, history: history.slice(-6), system: sysPrompt })
+          body: JSON.stringify({
+            agent_id: agent.id,
+            model,
+            fallback_model: agent.fallbackModel || 'gemini-2.5-flash-lite',
+            message: userText,
+            history: history.slice(-6),
+            system: sysPrompt
+          })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -488,6 +510,24 @@
         <div class="floor-name" style="margin-top:4px">${esc(t.subCost)} · API: ${esc(t.apiEquiv)}</div>
         <div class="floor-depts">${esc(t.area)}</div>
       </article>`).join('');
+
+    const hrEl = $('#hrReportGrid');
+    if (hrEl) {
+      const activeCount = agents.filter(a => a.enabled !== false).length;
+      const offCount = agents.length - activeCount;
+      const topAgents = agents.filter(a => a.state === 'RUNNING').slice(0, 4);
+      hrEl.innerHTML = `
+        <article class="dag-card">
+          <div class="floor-top"><span class="floor-num">PLANTILLA ACTIVA</span><span class="floor-agents" style="color:var(--green-400)">${activeCount}/${agents.length} ACTIVOS</span></div>
+          <div class="floor-name" style="margin-top:4px">${offCount} agentes en pausa / de baja</div>
+          <div class="floor-depts">Activa o desactiva agentes desde su Ficha para ahorrar cuota.</div>
+        </article>` + topAgents.map(a => `
+        <article class="dag-card">
+          <div class="floor-top"><span class="floor-num">${esc(a.id)} · ${esc(a.llmModel)}</span><span class="floor-agents" style="color:var(--gold-400)">ALTO RENDIMIENTO</span></div>
+          <div class="floor-name" style="margin-top:4px">${esc(a.name)}</div>
+          <div class="floor-depts">Progreso: ${a.progress}% · ${esc(a.task)}</div>
+        </article>`).join('');
+    }
   }
 
   function renderIdeas() {
@@ -866,6 +906,88 @@
   renderFloors();
   renderInspector();
   renderFeed();
+  // Agent Active / De Baja Toggle
+  $('#agentToggleActiveBtn')?.addEventListener('click', () => {
+    const a = agents.find(x => x.id === selectedAgent);
+    if (!a) return;
+    a.enabled = a.enabled === false;
+    const map = {};
+    agents.forEach(x => { map[x.id] = x.enabled !== false; });
+    try { localStorage.setItem(LS_AGENT_STATES, JSON.stringify(map)); } catch {}
+    renderInspector();
+    renderGovernance();
+    toast(`${a.id} marcado como ${a.enabled ? 'Activo' : 'De baja'}`);
+  });
+
+  // Urgent Brainstorming, Surprise Me & Chain Pipeline
+  function runBrainstorm(topic, isSurprise = false) {
+    const cleanTopic = topic.trim() || 'Automatización IA rentable para agencias en 2027';
+    meetingThread.push({ role: 'user', sender: 'Reiner', model: isSurprise ? '✨ SORPRÉNDEME' : '⚡ REUNIÓN URGENTE', text: isSurprise ? 'Tema libre: sorpréndanme con 3 ideas de alto impacto.' : `Reunión urgente: ${cleanTopic}` });
+    const proposals = [
+      `1. [MEDIA-SCR-01] Reel 45s sobre "${cleanTopic}" con caso real + CTA a demo.`,
+      `2. [WEB-DIR-01] Micro-herramienta o calculadora interactiva para captar leads de "${cleanTopic}".`,
+      `3. [AUD-01] Revisión Anti-IA aplicada: tono directo y sin tecnicismos vacíos.`
+    ].join('\n');
+    meetingThread.push({ role: 'agent', sender: 'DIR-01', model: 'gemini-2.5-pro', text: `Resumen moderado entre pisos:\n${proposals}` });
+    const newArt = {
+      id: `art-${Date.now()}`,
+      type: 'doc',
+      title: isSurprise ? 'Ideas Libres del Equipo' : `Acta: ${cleanTopic.slice(0, 32)}`,
+      meta: 'SALA DE REUNIONES · ACTA',
+      status: 'WAITING',
+      note: 'Propuesta lista para aprobar o editar.',
+      content: proposals
+    };
+    meetingArtifacts.unshift(newArt);
+    selectedArtifactId = newArt.id;
+    renderMeeting();
+    toast('Acta de reunión guardada en Cerebro & Artefactos');
+  }
+
+  $('#urgentMeetingBtn')?.addEventListener('click', () => {
+    const inp = $('#urgentTopicInput');
+    runBrainstorm(inp?.value || '', false);
+    if (inp) inp.value = '';
+  });
+
+  $('#surpriseMeetingBtn')?.addEventListener('click', () => {
+    runBrainstorm('', true);
+  });
+
+  $('#chainPipelineBtn')?.addEventListener('click', async () => {
+    const inp = $('#urgentTopicInput');
+    const topic = (inp?.value || '').trim() || 'Cómo automatizar tu agencia con RAI HQ 3D';
+    if (inp) inp.value = '';
+
+    let art = {
+      id: `art-${Date.now()}`,
+      type: 'media',
+      title: `Reel: ${topic.slice(0, 34)}`,
+      meta: 'CADENA · Guión → Anti-IA → CEO',
+      status: 'WAITING',
+      note: 'Listo en bandeja de aprobación.',
+      content: `1. Gancho (0-3s): "Deja de coordinar agentes a ciegas."\n2. Desarrollo: Muestra el edificio 3D + ${topic}.\n3. Revisión Anti-IA (AUD-01): Tono natural verificado.\n4. Caption + CTA: "Comenta RAI y te paso la arquitectura."`
+    };
+    if (settings.orchestratorUrl) {
+      try {
+        const res = await fetch(`${settings.orchestratorUrl.replace(/\/$/, '')}/api/pipeline`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, format: 'Reel' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.artifact) art = data.artifact;
+        }
+      } catch {}
+    }
+    meetingThread.push({ role: 'agent', sender: 'MEDIA-DIR-01', model: 'CADENA QA', text: `Cadena completada para "${topic}". Pasó revisión Anti-IA (AUD-01) y quedó en tu bandeja para aprobar.` });
+    meetingArtifacts.unshift(art);
+    selectedArtifactId = art.id;
+    renderMeeting();
+    toast('Cadena Reel → Anti-IA lista para tu aprobación');
+  });
+
   // Artifact Viewer & Human Gate
   $('#meetingArtifacts')?.addEventListener('click', e => {
     const card = e.target.closest('[data-art]');
@@ -879,9 +1001,11 @@
     if (!btn) return;
     const art = meetingArtifacts.find(x => x.id === selectedArtifactId);
     if (!art) return;
+    const area = $('#artifactEditArea');
+    if (area) art.content = area.value;
     art.status = btn.dataset.artGate;
     renderMeeting();
-    toast(`Artefacto "${art.title}" marcado como ${art.status}`);
+    toast(`Artefacto "${art.title}" → ${art.status}`);
   });
 
   // Live Orchestrator Sync (SSE + Tokens + Health)

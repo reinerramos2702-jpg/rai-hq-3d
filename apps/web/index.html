@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css?v=20261222j">
+  <link rel="stylesheet" href="./styles/app.css?v=20261222k">
 </head>
 <body>
 <div class="app-shell">
@@ -174,6 +174,10 @@
             <div class="agent-llm-box">
               <div class="section-mini-title"><span>Modelo Gemini del agente</span><small id="agentModelBadge">GEMINI</small></div>
               <select class="model-select" id="agentModelSelect" aria-label="Modelo Gemini del agente"></select>
+              <div class="agent-status-row">
+                <small id="agentFallbackNote">Fallback automático: gemini-2.5-flash-lite</small>
+                <button type="button" class="pill-btn" id="agentToggleActiveBtn">Activo</button>
+              </div>
             </div>
             <div class="agent-chat-box">
               <div class="section-mini-title"><span>Chat directo</span><small id="agentChatMode">DEMO · LISTO</small></div>
@@ -307,6 +311,12 @@
               <h2>Hilo de Reunión</h2>
               <small id="meetingConnBadge">MODO DEMO CONTEXTUAL</small>
             </div>
+            <div class="meeting-tools-bar">
+              <input type="text" id="urgentTopicInput" placeholder="Tema para Reunión Urgente o Cadena Reel…" autocomplete="off">
+              <button type="button" class="action-btn primary" id="urgentMeetingBtn">⚡ Reunión Urgente</button>
+              <button type="button" class="action-btn" id="surpriseMeetingBtn">✨ Sorpréndeme</button>
+              <button type="button" class="action-btn" id="chainPipelineBtn">🎬 Cadena Reel → QA</button>
+            </div>
             <div class="mention-bar" id="mentionBar"></div>
             <div class="meeting-thread" id="meetingThread"></div>
             <form class="meeting-composer" id="meetingForm">
@@ -337,6 +347,12 @@
           <div class="panel-head"><h2>Control de Tokens & Rentabilidad (Suscripción vs API)</h2><small>DEMO · HERDER/V2</small></div>
           <div class="settings-body">
             <div class="gov-grid" id="tokenGrid"></div>
+          </div>
+        </div>
+        <div class="panel settings-card">
+          <div class="panel-head"><h2>Informe RRHH & Productividad por Agente</h2><small>AUDITORÍA MENSUAL</small></div>
+          <div class="settings-body">
+            <div class="gov-grid" id="hrReportGrid"></div>
           </div>
         </div>
       </section>
@@ -404,6 +420,11 @@
                 <input type="password" id="cfgGeminiKey" placeholder="AIza... (no se guarda en disco)">
               </label>
             </div>
+            <div class="form-row" style="margin-top:8px">
+              <div class="detail-pair"><small>TELEGRAM BOT</small><b>/api/notify/telegram</b><div style="font-size:11px;color:var(--ink-muted)">Requiere TELEGRAM_BOT_TOKEN en servidor</div></div>
+              <div class="detail-pair"><small>NOTION CEREBRO</small><b>Por contrato SDD 00</b><div style="font-size:11px;color:var(--ink-muted)">Guarda borradores y actas de reunión</div></div>
+              <div class="detail-pair"><small>INSTAGRAM / META</small><b>Solo vía Compuerta L2</b><div style="font-size:11px;color:var(--ink-muted)">Nunca publica sin aprobación de Reiner</div></div>
+            </div>
           </div>
         </div>
 
@@ -467,8 +488,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="./models.js"></script>
-<script src="./js/data.js?v=20261222j"></script>
-<script src="./js/scene.js?v=20261222j"></script>
-<script src="./js/app.js?v=20261222j"></script>
+<script src="./js/data.js?v=20261222k"></script>
+<script src="./js/scene.js?v=20261222k"></script>
+<script src="./js/app.js?v=20261222k"></script>
 </body>
 </html>
